@@ -27,6 +27,51 @@
         ::-webkit-scrollbar-thumb:hover { background: #00f0ff; }
         .glass-panel { background: rgba(30, 38, 56, 0.85); backdrop-filter: blur(12px); border: 1px solid rgba(42, 53, 77, 0.8); }
     </style>
+
+<style>
+.dg-wrap{overflow-x:auto;border-radius:10px;background:#161d2b;border:1px solid #2a354d;padding:8px}
+svg#process-svg{width:100%;min-width:1180px;max-width:1650px;height:auto;display:block;margin:0 auto}
+.dg-hit{fill:transparent;stroke:transparent;stroke-width:2;cursor:pointer;transition:all .15s}
+.dg-hit:hover{fill:rgba(56,189,248,.07);stroke:#38bdf8}
+.dg-legend-item{display:flex;align-items:center;gap:7px;font:600 11.5px inherit;font-family:inherit;color:#cbd5e1;cursor:pointer;padding:4px 8px;border-radius:6px;border:1px solid transparent;background:#1e2638}
+.dg-legend-item:hover{background:#263149;border-color:#475569}
+.dg-legend-item.active-solo{background:#172554;border-color:#3b82f6;color:#fff}
+.dg-legend-item.dimmed{opacity:.35}
+.dg-sym{display:flex;align-items:center;gap:6px;padding:3px 7px;border-radius:6px;background:#1e2638;border:1px solid #334155;font-size:11px;font-weight:600;color:#cbd5e1}
+.dg-btn{font:700 11px inherit;font-family:inherit;color:#e2e8f0;background:#1e2638;border:1px solid #475569;border-radius:6px;padding:6px 11px;cursor:pointer}
+.dg-btn:hover{background:#263149}
+.dg-btn-main{color:#00f0ff;border-color:#00f0ff;background:#0c2233;font-size:12px;padding:7px 12px}
+.dg-badge{font-size:10px;font-weight:800;letter-spacing:.06em;color:#00f0ff;background:#0c2233;border:1px solid #155e75;border-radius:999px;padding:4px 10px}
+.flow-prod,.flow-sub,.flow-vapor,.flow-aire,.flow-energia{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.flow-prod{stroke:#f59e0b;stroke-width:3;stroke-dasharray:6 5;animation:dashForward .75s linear infinite}
+.flow-sub{stroke:#fb923c;stroke-width:2.6;stroke-dasharray:5 4;animation:dashForward .85s linear infinite}
+.flow-vapor-bg,.flow-aire-bg,.flow-energia-bg{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.flow-vapor-bg{stroke:rgba(239,68,68,.22)}.flow-aire-bg{stroke:rgba(59,130,246,.22)}.flow-energia-bg{stroke:rgba(234,179,8,.22)}
+.flow-vapor{stroke:#ef4444;stroke-width:3;stroke-dasharray:12 8;animation:dashForward .68s linear infinite}
+.flow-aire{stroke:#3b82f6;stroke-width:2.8;stroke-dasharray:10 7;animation:dashForward .62s linear infinite}
+.flow-energia{stroke:#eab308;stroke-width:2.8;stroke-dasharray:8 6;animation:dashForward .55s linear infinite}
+.flow-paused .flow-prod,.flow-paused .flow-sub,.flow-paused .flow-vapor,.flow-paused .flow-aire,.flow-paused .flow-energia{animation-play-state:paused!important}
+.line-hidden{opacity:.08!important;transition:opacity .25s}
+.line-hidden path{animation-play-state:paused!important}
+@keyframes dashForward{to{stroke-dashoffset:-40}}
+.stage-box{fill:#161d2b;stroke:#2a354d;stroke-width:1.5}
+.stage-header-bg{fill:#1e2638}
+.stage-num-circle{fill:#0f172a;stroke:#38bdf8;stroke-width:1.5}
+.stage-num-text{font-size:13px;font-weight:800;fill:#38bdf8;text-anchor:middle;dominant-baseline:central}
+.stage-title{font-size:15px;font-weight:800;fill:#fff;letter-spacing:.02em}
+.stage-title-sm{font-size:12.5px;letter-spacing:.01em}
+.stage-sub{font-size:10.5px;fill:#94a3b8}
+.equip-label{font-size:9.5px;font-weight:700;fill:#e2e8f0;text-anchor:middle}
+.equip-sublabel{font-size:8.5px;font-weight:600;fill:#94a3b8;text-anchor:middle}
+.tag-box{fill:#1e2638;stroke:#334155}.tag-box-blue{fill:#172554;stroke:#3b82f6}.tag-box-orange{fill:#431407;stroke:#c2410c}.tag-box-red{fill:#450a0a;stroke:#b91c1c}
+.bus-label{font-size:10px;font-weight:800;letter-spacing:.04em}
+#dgFit{position:fixed;inset:0;z-index:100;background:#0b0f14;display:none}
+#dgFit.on{display:block}
+#dgFit .bar{position:absolute;top:10px;left:10px;right:10px;z-index:2;display:flex;justify-content:space-between;gap:8px}
+#dgFitBox{position:absolute;top:0;left:0;width:100vw;height:100vh;padding:56px 8px 8px}
+#dgFitBox.rot{width:100vh;height:100vw;transform-origin:top left;transform:translateX(100vw) rotate(90deg);padding:8px 8px 8px 64px}
+#dgFitBox svg{width:100%;height:100%;min-width:0;max-width:none;display:block}
+</style>
 </head>
 <body class="min-h-screen flex flex-col justify-between selection:bg-scada-cyan selection:text-black">
 
@@ -50,7 +95,7 @@
                 </button>
                 <div class="relative flex-1 md:w-48">
                     <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-xs text-slate-500"></i>
-                    <input type="text" id="searchInput" onkeyup="filterEquipment()" placeholder="Buscar equipo..." class="w-full bg-scada-bg border border-scada-border rounded-md pl-8 pr-3 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-scada-cyan transition">
+                    <input type="text" id="searchInput" onkeyup="runSearch()" placeholder="Buscar..." class="w-full bg-scada-bg border border-scada-border rounded-md pl-8 pr-3 py-1 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-scada-cyan transition">
                 </div>
             </div>
         </div>
@@ -64,49 +109,127 @@
 
     <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full space-y-6">
 
-        <div class="flex items-center justify-between glass-panel p-5 rounded-xl">
-            <div class="flex items-center space-x-4">
-                <div id="stageIconContainer" class="w-14 h-14 rounded-xl bg-scada-cyan/10 border border-scada-cyan/30 flex items-center justify-center text-scada-cyan text-2xl shadow-inner"></div>
-                <div>
-                    <span id="stageBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-scada-cyan/20 text-scada-cyan border border-scada-cyan/40">ETAPA 01</span>
-                    <h2 id="stageTitle" class="text-2xl font-bold text-white tracking-wide mt-1">Recepción</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div class="lg:col-span-7">
-                <div class="glass-panel p-6 rounded-xl border border-scada-border h-full">
-                    <div class="border-b border-scada-border pb-3 mb-4">
-                        <h3 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-                            <i class="fa-solid fa-file-lines text-scada-cyan"></i> Descripción del Proceso
-                        </h3>
+        <!-- VISTA: DIAGRAMA -->
+        <section id="viewDiagram" class="space-y-4">
+            <div class="glass-panel p-5 rounded-xl border border-scada-border">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                            <i class="fa-solid fa-diagram-project text-scada-cyan"></i> Diagrama de proceso
+                        </h2>
+                        <p class="text-xs text-slate-400 mt-1">Toca un bloque del diagrama para entrar a su descripción y sus equipos.</p>
                     </div>
-                    <div id="stageDescription" class="text-sm text-slate-300 leading-relaxed space-y-4 font-normal"></div>
-                </div>
-            </div>
-            <div class="lg:col-span-5">
-                <div class="glass-panel p-6 rounded-xl border border-scada-border h-full">
-                    <div class="flex items-center justify-between border-b border-scada-border pb-3 mb-4">
-                        <h3 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-                            <i class="fa-solid fa-gears text-scada-cyan"></i> Equipos
-                        </h3>
-                        <span id="equipmentCountBadge" class="text-xs font-mono bg-scada-cyan/20 text-scada-cyan px-2.5 py-1 rounded border border-scada-cyan/40"></span>
+                    <div class="flex items-center gap-2">
+                        <span class="dg-badge">ESQUEMA DIDÁCTICO</span>
+                        <button type="button" class="dg-btn dg-btn-main" onclick="openFit()">⛶ Ver completo</button>
                     </div>
-                    <div id="equipmentList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                </div>
+                <div class="mt-4 flex flex-col gap-2 rounded-lg border border-scada-border bg-scada-bg/60 p-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtros de líneas de flujo"><button type="button" class="dg-legend-item" data-group="prod" onclick="toggleLine('prod')" title="Aislar o restaurar el flujo de Producto"><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="24" y2="6" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/><polygon points="23,2.5 32,6 23,9.5" fill="#f59e0b"/></svg><span>Producto</span></button><button type="button" class="dg-legend-item" data-group="sub" onclick="toggleLine('sub')" title="Aislar o restaurar Subproducto / Rechazo / Germen"><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="24" y2="6" stroke="#fb923c" stroke-width="2.6" stroke-dasharray="4 3" stroke-linecap="round"/><polygon points="23,2.5 32,6 23,9.5" fill="#fb923c"/></svg><span>Subproducto / Rechazo / Germen</span></button><button type="button" class="dg-legend-item" data-group="vapor" onclick="toggleLine('vapor')" title="Aislar o restaurar Vapor"><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="24" y2="6" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/><polygon points="23,2.5 32,6 23,9.5" fill="#ef4444"/></svg><span>Vapor</span></button><button type="button" class="dg-legend-item" data-group="aire" onclick="toggleLine('aire')" title="Aislar o restaurar Aire comprimido"><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="24" y2="6" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round"/><polygon points="23,2.5 32,6 23,9.5" fill="#3b82f6"/></svg><span>Aire comprimido</span></button><button type="button" class="dg-legend-item" data-group="energia" onclick="toggleLine('energia')" title="Aislar o restaurar Energía eléctrica"><svg width="34" height="12" viewBox="0 0 34 12" aria-hidden="true"><line x1="1" y1="6" x2="24" y2="6" stroke="#eab308" stroke-width="2.6" stroke-linecap="round"/><polygon points="23,2.5 32,6 23,9.5" fill="#eab308"/></svg><span>Energía eléctrica</span></button></div>
+                        <div class="flex items-center gap-1.5"><button type="button" class="dg-btn" onclick="showAllLines()">Mostrar todas</button><button type="button" class="dg-btn" id="btn-toggle-flow" onclick="toggleFlowAnimation()">Pausar flujo</button></div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 border-t border-scada-border pt-2"><span class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Símbolos:</span><div class="dg-sym" title="Centro de Control de Motores"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="1.5" y="1" width="13" height="16" rx="1.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="3.5" y="3" width="9" height="5" fill="#0f172a"/><circle cx="5.5" cy="12.5" r="1.4" fill="#22c55e"/><circle cx="10.5" cy="12.5" r="1.4" fill="#ef4444"/></svg><span>CCM</span></div>
+<div class="dg-sym" title="Válvula / derivación"><svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><line x1="1" y1="7" x2="19" y2="7" stroke="#64748b" stroke-width="1.5"/><polygon points="4,3.5 10,7 4,10.5" fill="#cbd5e1"/><polygon points="16,3.5 10,7 16,10.5" fill="#cbd5e1"/></svg><span>Válvula / Derivación</span></div>
+<div class="dg-sym" title="Tolva, silo o depósito"><svg width="16" height="18" viewBox="0 0 16 18" aria-hidden="true"><rect x="3" y="2" width="10" height="9" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><polygon points="3,11 13,11 8,17" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/></svg><span>Tolva / Silo</span></div></div>
                 </div>
             </div>
-        </div>
-
-        <div id="docsSection" class="glass-panel p-6 rounded-xl border border-scada-border hidden">
-            <div class="flex items-center justify-between border-b border-scada-border pb-3 mb-4">
-                <h3 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
-                    <i class="fa-solid fa-file-pdf text-scada-cyan"></i> Documentos
-                </h3>
-                <span class="text-xs text-slate-400">Códigos de motores</span>
+            <div class="dg-wrap">
+<svg id="process-svg" viewBox="0 0 1460 620" height="620" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="siloGrad" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#94a3b8"/><stop offset="35%" stop-color="#f1f5f9"/><stop offset="70%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/></linearGradient>
+<linearGradient id="darkMachineGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#475569"/><stop offset="50%" stop-color="#334155"/><stop offset="100%" stop-color="#1e293b"/></linearGradient>
+<linearGradient id="greenGrad" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#2dd4bf"/><stop offset="100%" stop-color="#0f766e"/></linearGradient>
+<marker id="arrowProd" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/></marker><marker id="arrowSub" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#fb923c"/></marker><marker id="arrowVapor" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/></marker><marker id="arrowAire" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#3b82f6"/></marker><marker id="arrowEnergia" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#eab308"/></marker>
+</defs>
+<g id="stage-01"><rect x="10" y="10" width="248" height="535" rx="12" class="stage-box"/><path d="M 10 22 Q 10 10 22 10 L 246 10 Q 258 10 258 22 L 258 66 L 10 66 Z" class="stage-header-bg"/><line x1="10" y1="66" x2="258" y2="66" stroke="#334155"/><circle cx="32" cy="36" r="14" class="stage-num-circle"/><text x="32" y="36" class="stage-num-text">01</text><text x="54" y="33" class="stage-title stage-title-sm">RECEPCIÓN, PRE-LIMPIEZA</text><text x="54" y="49" class="stage-sub">Recepción · báscula · selector óptico</text></g>
+<g id="stage-02"><rect x="270" y="10" width="298" height="535" rx="12" class="stage-box"/><path d="M 270 22 Q 270 10 282 10 L 556 10 Q 568 10 568 22 L 568 66 L 270 66 Z" class="stage-header-bg"/><line x1="270" y1="66" x2="568" y2="66" stroke="#334155"/><circle cx="292" cy="36" r="14" class="stage-num-circle"/><text x="292" y="36" class="stage-num-text">02</text><text x="314" y="33" class="stage-title stage-title-sm">LIMPIEZA, DESGERMINACIÓN</text><text x="314" y="49" class="stage-sub">Acondicionado · desgerminadoras DE2 · DE3 · DE4</text></g>
+<g id="stage-03"><rect x="580" y="10" width="268" height="535" rx="12" class="stage-box"/><path d="M 580 22 Q 580 10 592 10 L 836 10 Q 848 10 848 22 L 848 66 L 580 66 Z" class="stage-header-bg"/><line x1="580" y1="66" x2="848" y2="66" stroke="#334155"/><circle cx="602" cy="36" r="14" class="stage-num-circle"/><text x="602" y="36" class="stage-num-text">03</text><text x="624" y="33" class="stage-title">LAMINACIÓN</text><text x="624" y="49" class="stage-sub">Premojo · cocción · laminado · secado · L1–L5</text></g>
+<g id="stage-04"><rect x="860" y="10" width="332" height="535" rx="12" class="stage-box"/><path d="M 860 22 Q 860 10 872 10 L 1180 10 Q 1192 10 1192 22 L 1192 66 L 860 66 Z" class="stage-header-bg"/><line x1="860" y1="66" x2="1192" y2="66" stroke="#334155"/><circle cx="882" cy="36" r="14" class="stage-num-circle"/><text x="882" y="36" class="stage-num-text">04</text><text x="904" y="33" class="stage-title">MOLIENDA</text><text x="904" y="49" class="stage-sub">Molienda 1 · 2 · 3 · sifter · entoleter</text></g>
+<g id="stage-05"><rect x="1204" y="10" width="246" height="535" rx="12" class="stage-box"/><path d="M 1204 22 Q 1204 10 1216 10 L 1438 10 Q 1450 10 1450 22 L 1450 66 L 1204 66 Z" class="stage-header-bg"/><line x1="1204" y1="66" x2="1450" y2="66" stroke="#334155"/><circle cx="1226" cy="36" r="14" class="stage-num-circle"/><text x="1226" y="36" class="stage-num-text">05</text><text x="1248" y="33" class="stage-title">EMPAQUE</text><text x="1248" y="49" class="stage-sub">N1 Rovema · N4 · N5 · N6 SIG · paletizado</text></g>
+<text x="22" y="562" class="bus-label" fill="#f87171">VAPOR</text><text x="22" y="584" class="bus-label" fill="#60a5fa">AIRE COMPRIMIDO</text><text x="22" y="606" class="bus-label" fill="#fbbf24">ENERGÍA ELÉCTRICA</text>
+<g class="group-vapor"><path d="M 88 559 L 777 559" class="flow-vapor-bg"/><path d="M 88 559 L 777 559" class="flow-vapor" marker-end="url(#arrowVapor)"/><path d="M 336 559 L 336 422" class="flow-vapor-bg"/><path d="M 336 559 L 336 422" class="flow-vapor" marker-end="url(#arrowVapor)"/><path d="M 670 559 L 670 234 L 677 234" class="flow-vapor-bg"/><path d="M 670 559 L 670 234 L 677 234" class="flow-vapor" marker-end="url(#arrowVapor)"/><path d="M 777 559 L 777 230" class="flow-vapor-bg"/><path d="M 777 559 L 777 230" class="flow-vapor" marker-end="url(#arrowVapor)"/><g transform="translate(336,559)"><polygon points="-6,-5 0,0 -6,5" fill="#dc2626"/><polygon points="6,-5 0,0 6,5" fill="#dc2626"/></g><g transform="translate(670,559)"><polygon points="-6,-5 0,0 -6,5" fill="#dc2626"/><polygon points="6,-5 0,0 6,5" fill="#dc2626"/></g><g transform="translate(777,559)"><polygon points="-6,-5 0,0 -6,5" fill="#dc2626"/><polygon points="6,-5 0,0 6,5" fill="#dc2626"/></g></g>
+<g class="group-aire"><path d="M 136 581 L 1438 581" class="flow-aire-bg"/><path d="M 136 581 L 1438 581" class="flow-aire" marker-end="url(#arrowAire)"/><path d="M 185 581 L 185 316" class="flow-aire-bg"/><path d="M 185 581 L 185 316" class="flow-aire" marker-end="url(#arrowAire)"/><path d="M 476 581 L 476 416" class="flow-aire-bg"/><path d="M 476 581 L 476 416" class="flow-aire" marker-end="url(#arrowAire)"/><path d="M 614 581 L 614 300" class="flow-aire-bg"/><path d="M 614 581 L 614 300" class="flow-aire" marker-end="url(#arrowAire)"/><path d="M 1146 581 L 1146 415" class="flow-aire-bg"/><path d="M 1146 581 L 1146 415" class="flow-aire" marker-end="url(#arrowAire)"/><path d="M 1438 581 L 1438 205 L 1426 205" class="flow-aire-bg"/><path d="M 1438 581 L 1438 205 L 1426 205" class="flow-aire" marker-end="url(#arrowAire)"/><g transform="translate(185,581)"><polygon points="-6,-5 0,0 -6,5" fill="#2563eb"/><polygon points="6,-5 0,0 6,5" fill="#2563eb"/></g><g transform="translate(476,581)"><polygon points="-6,-5 0,0 -6,5" fill="#2563eb"/><polygon points="6,-5 0,0 6,5" fill="#2563eb"/></g><g transform="translate(614,581)"><polygon points="-6,-5 0,0 -6,5" fill="#2563eb"/><polygon points="6,-5 0,0 6,5" fill="#2563eb"/></g><g transform="translate(1146,581)"><polygon points="-6,-5 0,0 -6,5" fill="#2563eb"/><polygon points="6,-5 0,0 6,5" fill="#2563eb"/></g><g transform="translate(1438,581)"><polygon points="-6,-5 0,0 -6,5" fill="#2563eb"/><polygon points="6,-5 0,0 6,5" fill="#2563eb"/></g></g>
+<g class="group-energia"><path d="M 148 603 L 1236 603" class="flow-energia-bg"/><path d="M 148 603 L 1236 603" class="flow-energia" marker-end="url(#arrowEnergia)"/><path d="M 35 603 L 35 454" class="flow-energia-bg"/><path d="M 35 603 L 35 454" class="flow-energia" marker-end="url(#arrowEnergia)"/><path d="M 451 603 L 451 454" class="flow-energia-bg"/><path d="M 451 603 L 451 454" class="flow-energia" marker-end="url(#arrowEnergia)"/><path d="M 814 603 L 814 454" class="flow-energia-bg"/><path d="M 814 603 L 814 454" class="flow-energia" marker-end="url(#arrowEnergia)"/><path d="M 1094 603 L 1094 454" class="flow-energia-bg"/><path d="M 1094 603 L 1094 454" class="flow-energia" marker-end="url(#arrowEnergia)"/><path d="M 1236 603 L 1236 454" class="flow-energia-bg"/><path d="M 1236 603 L 1236 454" class="flow-energia" marker-end="url(#arrowEnergia)"/><g transform="translate(35,603)"><polygon points="-5,-5 0,0 -5,5" fill="#ca8a04"/><polygon points="5,-5 0,0 5,5" fill="#ca8a04"/></g><g transform="translate(451,603)"><polygon points="-5,-5 0,0 -5,5" fill="#ca8a04"/><polygon points="5,-5 0,0 5,5" fill="#ca8a04"/></g><g transform="translate(814,603)"><polygon points="-5,-5 0,0 -5,5" fill="#ca8a04"/><polygon points="5,-5 0,0 5,5" fill="#ca8a04"/></g><g transform="translate(1094,603)"><polygon points="-5,-5 0,0 -5,5" fill="#ca8a04"/><polygon points="5,-5 0,0 5,5" fill="#ca8a04"/></g><g transform="translate(1236,603)"><polygon points="-5,-5 0,0 -5,5" fill="#ca8a04"/><polygon points="5,-5 0,0 5,5" fill="#ca8a04"/></g></g>
+<g id="equip-01"><rect x="24" y="88" width="84" height="18" rx="4" class="tag-box"/><text x="66.0" y="100.5" class="equip-label">Silos de recepción</text><rect x="30" y="116" width="28" height="82" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 30 116 Q 44.0 106 58 116 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="30" y1="140.6" x2="58" y2="140.6" stroke="#94a3b8" stroke-width=".9"/><line x1="30" y1="166.8" x2="58" y2="166.8" stroke="#94a3b8" stroke-width=".9"/><line x1="36.2" y1="119" x2="36.2" y2="195" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="30,198 58,198 44.0,218" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="41.0" y="217" width="6" height="4" rx="1" fill="#475569"/><rect x="66" y="116" width="28" height="82" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 66 116 Q 80.0 106 94 116 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="66" y1="140.6" x2="94" y2="140.6" stroke="#94a3b8" stroke-width=".9"/><line x1="66" y1="166.8" x2="94" y2="166.8" stroke="#94a3b8" stroke-width=".9"/><line x1="72.2" y1="119" x2="72.2" y2="195" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="66,198 94,198 80.0,218" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="77.0" y="217" width="6" height="4" rx="1" fill="#475569"/><rect x="28" y="222" width="82" height="14" rx="5" fill="#cbd5e1" stroke="#475569" stroke-width="1.2"/><line x1="34" y1="224" x2="39" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="42" y1="224" x2="47" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="50" y1="224" x2="55" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="58" y1="224" x2="63" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="66" y1="224" x2="71" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="74" y1="224" x2="79" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="82" y1="224" x2="87" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="90" y1="224" x2="95" y2="234" stroke="#475569" stroke-width="1.6"/><line x1="98" y1="224" x2="103" y2="234" stroke="#475569" stroke-width="1.6"/><rect x="110" y="224" width="8" height="10" rx="2" fill="url(#darkMachineGrad)"/><rect x="112" y="116" width="16" height="132" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/><line x1="116" y1="124" x2="116" y2="242" stroke="#64748b" stroke-width="2.4" stroke-dasharray="2 3.5"/><line x1="124" y1="124" x2="124" y2="242" stroke="#64748b" stroke-width="2.4" stroke-dasharray="2 3.5"/><rect x="109" y="107" width="22" height="12" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><rect x="109" y="245" width="22" height="8" rx="2" fill="#94a3b8" stroke="#475569"/><text x="120" y="266" class="equip-label">EC301</text><rect x="142" y="148" width="56" height="96" rx="8" fill="none" stroke="#93c5fd" stroke-width="1.3" stroke-dasharray="4 3"/><rect x="148" y="160" width="44" height="58" rx="4" fill="#f1f5f9" stroke="#475569" stroke-width="1.3"/><rect x="155" y="170" width="30" height="18" rx="2" fill="#0f172a"/><circle cx="170" cy="179" r="3" fill="#22c55e"/><rect x="145" y="157" width="6" height="6" rx="1" fill="#60a5fa"/><rect x="189" y="157" width="6" height="6" rx="1" fill="#60a5fa"/><rect x="145" y="215" width="6" height="6" rx="1" fill="#60a5fa"/><rect x="189" y="215" width="6" height="6" rx="1" fill="#60a5fa"/><polygon points="152,218 188,218 170,235" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/><rect x="202" y="168" width="48" height="28" rx="4" class="tag-box-blue"/><text x="226" y="180" class="equip-label" fill="#93c5fd">Báscula</text><text x="226" y="191" class="equip-sublabel" fill="#60a5fa">TQ100</text><rect x="144" y="268" width="52" height="44" rx="5" fill="url(#darkMachineGrad)" stroke="#1e293b" stroke-width="1.3"/><rect x="151" y="275" width="38" height="12" rx="2" fill="#38bdf8" opacity=".9"/><rect x="151" y="275" width="38" height="4" rx="2" fill="#fff" opacity=".35"/><circle cx="156" cy="296" r="2" fill="#22c55e"/><circle cx="164" cy="296" r="2" fill="#f59e0b"/><circle cx="172" cy="296" r="2" fill="#ef4444"/><rect x="178" y="293" width="12" height="6" rx="1" fill="#cbd5e1"/><polygon points="154,312 186,312 170.0,320" fill="#94a3b8" stroke="#475569"/><text x="224" y="284" class="equip-label">Selector</text><text x="224" y="295" class="equip-sublabel">óptico SO31</text><rect x="118" y="348" width="48" height="18" rx="4" class="tag-box"/><text x="142.0" y="360.5" class="equip-label">Rechazo</text><rect x="198" y="352" width="32" height="36" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 198 352 Q 214.0 342 230 352 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="198" y1="362.8" x2="230" y2="362.8" stroke="#94a3b8" stroke-width=".9"/><line x1="198" y1="374.3" x2="230" y2="374.3" stroke="#94a3b8" stroke-width=".9"/><line x1="205.0" y1="355" x2="205.0" y2="385" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="198,388 230,388 214.0,406" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="211.0" y="405" width="6" height="4" rx="1" fill="#475569"/><rect x="134" y="376" width="58" height="18" rx="4" class="tag-box"/><text x="163.0" y="388.5" class="equip-label">Maíz limpio</text><rect x="22" y="408" width="26" height="44" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="25" y="411" width="20" height="38" rx="2" fill="none" stroke="#94a3b8"/><rect x="27" y="414" width="16" height="12" fill="#0f172a"/><circle cx="31" cy="434" r="2.5" fill="#22c55e"/><circle cx="39" cy="434" r="2.5" fill="#ef4444"/><rect x="32" y="440" width="6" height="3" rx="1" fill="#64748b"/><text x="35" y="464" class="equip-label">CCM</text>
+<g class="group-prod"><path d="M 44 218 L 44 222 M 80 218 L 80 222" class="flow-prod"/><path d="M 120 116 L 120 105 L 170 105 L 170 158" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 170 235 L 170 266" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 182 312 L 182 332 L 214 332 L 214 350" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 214 406 L 214 498 L 281 498 L 281 112 L 333 112 L 333 125" class="flow-prod" marker-end="url(#arrowProd)"/></g><g class="group-sub"><path d="M 156 312 L 156 330 L 142 330 L 142 346" class="flow-sub" marker-end="url(#arrowSub)"/></g></g>
+<g id="equip-02"><rect x="290" y="128" width="38" height="92" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 290 128 Q 309.0 118 328 128 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="290" y1="155.6" x2="328" y2="155.6" stroke="#94a3b8" stroke-width=".9"/><line x1="290" y1="185.0" x2="328" y2="185.0" stroke="#94a3b8" stroke-width=".9"/><line x1="298.4" y1="131" x2="298.4" y2="217" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="290,220 328,220 309.0,240" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="306.0" y="239" width="6" height="4" rx="1" fill="#475569"/><rect x="338" y="128" width="38" height="92" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 338 128 Q 357.0 118 376 128 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="338" y1="155.6" x2="376" y2="155.6" stroke="#94a3b8" stroke-width=".9"/><line x1="338" y1="185.0" x2="376" y2="185.0" stroke="#94a3b8" stroke-width=".9"/><line x1="346.4" y1="131" x2="346.4" y2="217" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="338,220 376,220 357.0,240" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="354.0" y="239" width="6" height="4" rx="1" fill="#475569"/><rect x="290" y="252" width="84" height="20" rx="4" class="tag-box"/><text x="332.0" y="265.5" class="equip-label">Acondicionado</text><rect x="410" y="138" width="44" height="34" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><circle cx="432" cy="155" r="13" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/><line x1="432" y1="155" x2="443.0" y2="155.0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="155" x2="437.5" y2="164.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="155" x2="426.5" y2="164.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="155" x2="421.0" y2="155.0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="155" x2="426.5" y2="145.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="155" x2="437.5" y2="145.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><circle cx="432" cy="155" r="3" fill="#475569"/><rect x="454" y="150" width="6" height="10" fill="#94a3b8" stroke="#475569"/><rect x="460" y="144" width="22" height="22" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><rect x="478" y="150" width="5" height="10" rx="1" fill="#0f172a"/><line x1="465" y1="147" x2="465" y2="163" stroke="#64748b"/><line x1="470" y1="147" x2="470" y2="163" stroke="#64748b"/><line x1="475" y1="147" x2="475" y2="163" stroke="#64748b"/><rect x="410" y="206" width="44" height="34" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><circle cx="432" cy="223" r="13" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/><line x1="432" y1="223" x2="443.0" y2="223.0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="223" x2="437.5" y2="232.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="223" x2="426.5" y2="232.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="223" x2="421.0" y2="223.0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="223" x2="426.5" y2="213.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="223" x2="437.5" y2="213.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><circle cx="432" cy="223" r="3" fill="#475569"/><rect x="454" y="218" width="6" height="10" fill="#94a3b8" stroke="#475569"/><rect x="460" y="212" width="22" height="22" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><rect x="478" y="218" width="5" height="10" rx="1" fill="#0f172a"/><line x1="465" y1="215" x2="465" y2="231" stroke="#64748b"/><line x1="470" y1="215" x2="470" y2="231" stroke="#64748b"/><line x1="475" y1="215" x2="475" y2="231" stroke="#64748b"/><rect x="410" y="274" width="44" height="34" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><circle cx="432" cy="291" r="13" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.5"/><line x1="432" y1="291" x2="443.0" y2="291.0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="291" x2="437.5" y2="300.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="291" x2="426.5" y2="300.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="291" x2="421.0" y2="291.0" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="291" x2="426.5" y2="281.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><line x1="432" y1="291" x2="437.5" y2="281.5" stroke="#1e293b" stroke-width="2.4" stroke-linecap="round"/><circle cx="432" cy="291" r="3" fill="#475569"/><rect x="454" y="286" width="6" height="10" fill="#94a3b8" stroke="#475569"/><rect x="460" y="280" width="22" height="22" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><rect x="478" y="286" width="5" height="10" rx="1" fill="#0f172a"/><line x1="465" y1="283" x2="465" y2="299" stroke="#64748b"/><line x1="470" y1="283" x2="470" y2="299" stroke="#64748b"/><line x1="475" y1="283" x2="475" y2="299" stroke="#64748b"/><rect x="490" y="142" width="46" height="24" rx="4" class="tag-box"/><text x="513.0" y="157.5" class="equip-label">DE2</text><rect x="490" y="210" width="46" height="24" rx="4" class="tag-box"/><text x="513.0" y="225.5" class="equip-label">DE3</text><rect x="490" y="278" width="46" height="24" rx="4" class="tag-box"/><text x="513.0" y="293.5" class="equip-label">DE4</text><rect x="300" y="392" width="84" height="24" rx="10" fill="url(#siloGrad)" stroke="#475569" stroke-width="1.3"/><line x1="314.0" y1="394" x2="314.0" y2="414" stroke="#64748b" stroke-width="1"/><line x1="328.0" y1="394" x2="328.0" y2="414" stroke="#64748b" stroke-width="1"/><line x1="342.0" y1="394" x2="342.0" y2="414" stroke="#64748b" stroke-width="1"/><line x1="356.0" y1="394" x2="356.0" y2="414" stroke="#64748b" stroke-width="1"/><line x1="370.0" y1="394" x2="370.0" y2="414" stroke="#64748b" stroke-width="1"/><rect x="292" y="397" width="8" height="14" rx="2" fill="url(#darkMachineGrad)"/><rect x="296" y="368" width="92" height="18" rx="4" class="tag-box"/><text x="342.0" y="380.5" class="equip-label">Secador de germen</text><rect x="296" y="510" width="112" height="20" rx="4" class="tag-box-orange"/><text x="352.0" y="523.5" class="equip-label" fill="#fdba74">Germen → subproducto</text><rect x="447" y="352" width="3" height="46" fill="#94a3b8"/><rect x="504" y="352" width="3" height="46" fill="#94a3b8"/><rect x="450" y="354.0" width="54" height="7.5" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="454" y1="357.8" x2="500" y2="357.8" stroke="#94a3b8"/><rect x="450" y="364.5" width="54" height="7.5" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="454" y1="368.2" x2="500" y2="368.2" stroke="#94a3b8"/><rect x="450" y="375.0" width="54" height="7.5" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="454" y1="378.8" x2="500" y2="378.8" stroke="#94a3b8"/><rect x="450" y="385.5" width="54" height="7.5" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="454" y1="389.2" x2="500" y2="389.2" stroke="#94a3b8"/><text x="445" y="372" class="equip-label" style="text-anchor:end">Cernidor</text><text x="445" y="382" class="equip-sublabel" style="text-anchor:end">SR31</text><rect x="510" y="352" width="32" height="44" rx="3" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/><path d="M 510 352 Q 526 340 542 352 Z" fill="#cbd5e1" stroke="#475569"/><rect x="515" y="360" width="22" height="13" rx="2" fill="#0f172a"/><circle cx="526" cy="366.5" r="2.5" fill="#22c55e"/><polygon points="512,396 540,396 526,410" fill="#94a3b8" stroke="#475569"/><text x="520" y="340" class="equip-label">Báscula BA31</text><rect x="552" y="352" width="18" height="28" fill="url(#siloGrad)" stroke="#475569" stroke-width="1.2"/><polygon points="552,380 570,380 561.0,404" fill="#94a3b8" stroke="#475569" stroke-width="1.2"/><rect x="559.0" y="344" width="4" height="9" fill="#64748b"/><rect x="570" y="356" width="8" height="5" fill="#64748b"/><text x="561" y="422" class="equip-label">Ciclón</text><rect x="438" y="408" width="26" height="44" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="441" y="411" width="20" height="38" rx="2" fill="none" stroke="#94a3b8"/><rect x="443" y="414" width="16" height="12" fill="#0f172a"/><circle cx="447" cy="434" r="2.5" fill="#22c55e"/><circle cx="455" cy="434" r="2.5" fill="#ef4444"/><rect x="448" y="440" width="6" height="3" rx="1" fill="#64748b"/><text x="451" y="464" class="equip-label">CCM</text>
+<g class="group-prod"><path d="M 309 240 L 309 248 L 390 248 L 390 145 L 408 145" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 390 213 L 408 213" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 390 281 L 408 281" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 476 145 L 476 350" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 504 374 L 510 374" class="flow-prod"/><path d="M 526 410 L 526 498 L 588 498 L 588 210 L 596 210" class="flow-prod" marker-end="url(#arrowProd)"/></g><g class="group-sub"><path d="M 450 388 L 411 388 L 411 404 L 386 404" class="flow-sub" marker-end="url(#arrowSub)"/><path d="M 342 416 L 342 508" class="flow-sub" marker-end="url(#arrowSub)"/></g></g>
+<g id="equip-03"><rect x="598" y="138" width="22" height="122" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 598 138 Q 609.0 128 620 138 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="598" y1="174.6" x2="620" y2="174.6" stroke="#94a3b8" stroke-width=".9"/><line x1="598" y1="213.6" x2="620" y2="213.6" stroke="#94a3b8" stroke-width=".9"/><line x1="602.8" y1="141" x2="602.8" y2="257" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="598,260 620,260 609.0,276" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="606.0" y="275" width="6" height="4" rx="1" fill="#475569"/><text x="609" y="294" class="equip-label">Grits</text><rect x="638" y="138" width="22" height="122" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 638 138 Q 649.0 128 660 138 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="638" y1="174.6" x2="660" y2="174.6" stroke="#94a3b8" stroke-width=".9"/><line x1="638" y1="213.6" x2="660" y2="213.6" stroke="#94a3b8" stroke-width=".9"/><line x1="642.8" y1="141" x2="642.8" y2="257" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="638,260 660,260 649.0,276" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="646.0" y="275" width="6" height="4" rx="1" fill="#475569"/><text x="646" y="294" class="equip-label">Premojo</text><rect x="678" y="156" width="24" height="104" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 678 156 Q 690.0 146 702 156 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="678" y1="187.2" x2="702" y2="187.2" stroke="#94a3b8" stroke-width=".9"/><line x1="678" y1="220.5" x2="702" y2="220.5" stroke="#94a3b8" stroke-width=".9"/><line x1="683.3" y1="159" x2="683.3" y2="257" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="678,260 702,260 690.0,276" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="687.0" y="275" width="6" height="4" rx="1" fill="#475569"/><rect x="677" y="179.0" width="26" height="6" rx="2" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/><rect x="677" y="205.0" width="26" height="6" rx="2" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/><rect x="677" y="231.0" width="26" height="6" rx="2" fill="#fecaca" stroke="#dc2626" stroke-width="1.2"/><text x="698" y="294" class="equip-label">Cocción</text><rect x="718" y="192" width="44" height="36" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/><circle cx="731" cy="210" r="9" fill="url(#siloGrad)" stroke="#1e293b" stroke-width="1.3"/><circle cx="731" cy="210" r="2.5" fill="#475569"/><circle cx="749" cy="210" r="9" fill="url(#siloGrad)" stroke="#1e293b" stroke-width="1.3"/><circle cx="749" cy="210" r="2.5" fill="#475569"/><rect x="722" y="228" width="36" height="5" rx="2" fill="#475569"/><text x="750" y="294" class="equip-label">Laminador</text><path d="M 786 184 Q 782 178 786 172" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/><path d="M 796 184 Q 792 178 796 172" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/><path d="M 806 184 Q 802 178 806 172" fill="none" stroke="#ef4444" stroke-width="1.4" stroke-linecap="round"/><rect x="774" y="192" width="42" height="36" rx="4" fill="#e2e8f0" stroke="#475569" stroke-width="1.2"/><line x1="780" y1="198" x2="780" y2="222" stroke="#dc2626" stroke-width="1.6"/><line x1="785" y1="198" x2="785" y2="222" stroke="#dc2626" stroke-width="1.6"/><line x1="790" y1="198" x2="790" y2="222" stroke="#dc2626" stroke-width="1.6"/><line x1="795" y1="198" x2="795" y2="222" stroke="#dc2626" stroke-width="1.6"/><line x1="800" y1="198" x2="800" y2="222" stroke="#dc2626" stroke-width="1.6"/><line x1="805" y1="198" x2="805" y2="222" stroke="#dc2626" stroke-width="1.6"/><line x1="810" y1="198" x2="810" y2="222" stroke="#dc2626" stroke-width="1.6"/><text x="802" y="294" class="equip-label">Secado</text><rect x="824" y="138" width="16" height="122" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 824 138 Q 832.0 128 840 138 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="824" y1="174.6" x2="840" y2="174.6" stroke="#94a3b8" stroke-width=".9"/><line x1="824" y1="213.6" x2="840" y2="213.6" stroke="#94a3b8" stroke-width=".9"/><line x1="827.5" y1="141" x2="827.5" y2="257" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="824,260 840,260 832.0,276" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="829.0" y="275" width="6" height="4" rx="1" fill="#475569"/><text x="829" y="308" class="equip-label" style="text-anchor:end">Hojuela</text><rect x="594" y="314" width="112" height="138" rx="8" fill="#1e2638" stroke="#334155" stroke-width="1.2"/><text x="606" y="332" class="equip-label" style="text-anchor:start;font-size:10px">LÍNEAS L1–L5</text><circle cx="614" cy="352" r="4" fill="#7c3aed"/><text x="626" y="356" class="equip-label" style="text-anchor:start;font-size:11px">L1</text><circle cx="614" cy="374" r="4" fill="#7c3aed"/><text x="626" y="378" class="equip-label" style="text-anchor:start;font-size:11px">L2</text><circle cx="614" cy="396" r="4" fill="#7c3aed"/><text x="626" y="400" class="equip-label" style="text-anchor:start;font-size:11px">L3</text><circle cx="614" cy="418" r="4" fill="#7c3aed"/><text x="626" y="422" class="equip-label" style="text-anchor:start;font-size:11px">L4</text><circle cx="614" cy="440" r="4" fill="#7c3aed"/><text x="626" y="444" class="equip-label" style="text-anchor:start;font-size:11px">L5</text><rect x="801" y="408" width="26" height="44" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="804" y="411" width="20" height="38" rx="2" fill="none" stroke="#94a3b8"/><rect x="806" y="414" width="16" height="12" fill="#0f172a"/><circle cx="810" cy="434" r="2.5" fill="#22c55e"/><circle cx="818" cy="434" r="2.5" fill="#ef4444"/><rect x="811" y="440" width="6" height="3" rx="1" fill="#64748b"/><text x="814" y="464" class="equip-label">CCM</text>
+<g class="group-prod"><path d="M 620 210 L 636 210" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 660 210 L 676 210" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 702 210 L 716 210" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 762 210 L 772 210" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 816 210 L 822 210" class="flow-prod"/><path d="M 832 276 L 832 498 L 868 498 L 868 112 L 928 112 L 928 124" class="flow-prod" marker-end="url(#arrowProd)"/></g></g>
+<g id="equip-04"><rect x="884" y="86" width="90" height="18" rx="4" class="tag-box"/><text x="929.0" y="98.5" class="equip-label">Silos de hojuela</text><rect x="884" y="126" width="24" height="88" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 884 126 Q 896.0 116 908 126 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="884" y1="152.4" x2="908" y2="152.4" stroke="#94a3b8" stroke-width=".9"/><line x1="884" y1="180.6" x2="908" y2="180.6" stroke="#94a3b8" stroke-width=".9"/><line x1="889.3" y1="129" x2="889.3" y2="211" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="884,214 908,214 896.0,232" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="893.0" y="231" width="6" height="4" rx="1" fill="#475569"/><rect x="916" y="126" width="24" height="88" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 916 126 Q 928.0 116 940 126 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="916" y1="152.4" x2="940" y2="152.4" stroke="#94a3b8" stroke-width=".9"/><line x1="916" y1="180.6" x2="940" y2="180.6" stroke="#94a3b8" stroke-width=".9"/><line x1="921.3" y1="129" x2="921.3" y2="211" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="916,214 940,214 928.0,232" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="925.0" y="231" width="6" height="4" rx="1" fill="#475569"/><rect x="948" y="126" width="24" height="88" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 948 126 Q 960.0 116 972 126 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="948" y1="152.4" x2="972" y2="152.4" stroke="#94a3b8" stroke-width=".9"/><line x1="948" y1="180.6" x2="972" y2="180.6" stroke="#94a3b8" stroke-width=".9"/><line x1="953.3" y1="129" x2="953.3" y2="211" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="948,214 972,214 960.0,232" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="957.0" y="231" width="6" height="4" rx="1" fill="#475569"/><rect x="874" y="266" width="62" height="84" rx="6" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="880" y="273" width="50" height="30" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><circle cx="895" cy="288" r="9" fill="#f1f5f9" stroke="#94a3b8"/><circle cx="895" cy="288" r="3" fill="#94a3b8"/><circle cx="915" cy="288" r="9" fill="#f1f5f9" stroke="#94a3b8"/><circle cx="915" cy="288" r="3" fill="#94a3b8"/><rect x="880" y="303" width="50" height="22" rx="3" fill="url(#greenGrad)" stroke="#0f766e"/><line x1="885" y1="307" x2="885" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="893" y1="307" x2="893" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="901" y1="307" x2="901" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="909" y1="307" x2="909" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="917" y1="307" x2="917" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="925" y1="307" x2="925" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><text x="905" y="340" class="equip-label">Molienda 1</text><rect x="944" y="266" width="62" height="84" rx="6" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="950" y="273" width="50" height="30" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><circle cx="965" cy="288" r="9" fill="#f1f5f9" stroke="#94a3b8"/><circle cx="965" cy="288" r="3" fill="#94a3b8"/><circle cx="985" cy="288" r="9" fill="#f1f5f9" stroke="#94a3b8"/><circle cx="985" cy="288" r="3" fill="#94a3b8"/><rect x="950" y="303" width="50" height="22" rx="3" fill="url(#greenGrad)" stroke="#0f766e"/><line x1="955" y1="307" x2="955" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="963" y1="307" x2="963" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="971" y1="307" x2="971" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="979" y1="307" x2="979" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="987" y1="307" x2="987" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="995" y1="307" x2="995" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><text x="975" y="340" class="equip-label">Molienda 2</text><rect x="1014" y="266" width="62" height="84" rx="6" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="1020" y="273" width="50" height="30" rx="4" fill="url(#darkMachineGrad)" stroke="#1e293b"/><circle cx="1035" cy="288" r="9" fill="#f1f5f9" stroke="#94a3b8"/><circle cx="1035" cy="288" r="3" fill="#94a3b8"/><circle cx="1055" cy="288" r="9" fill="#f1f5f9" stroke="#94a3b8"/><circle cx="1055" cy="288" r="3" fill="#94a3b8"/><rect x="1020" y="303" width="50" height="22" rx="3" fill="url(#greenGrad)" stroke="#0f766e"/><line x1="1025" y1="307" x2="1025" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="1033" y1="307" x2="1033" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="1041" y1="307" x2="1041" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="1049" y1="307" x2="1049" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="1057" y1="307" x2="1057" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><line x1="1065" y1="307" x2="1065" y2="321" stroke="#99f6e4" stroke-opacity=".7" stroke-width="1.5"/><text x="1045" y="340" class="equip-label">Molienda 3</text><rect x="1108" y="86" width="76" height="18" rx="4" class="tag-box"/><text x="1146.0" y="98.5" class="equip-label">Sifter de control</text><rect x="1117" y="114" width="3" height="44" fill="#94a3b8"/><rect x="1172" y="114" width="3" height="44" fill="#94a3b8"/><rect x="1120" y="116.0" width="52" height="7.0" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="1124" y1="119.5" x2="1168" y2="119.5" stroke="#94a3b8"/><rect x="1120" y="126.0" width="52" height="7.0" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="1124" y1="129.5" x2="1168" y2="129.5" stroke="#94a3b8"/><rect x="1120" y="136.0" width="52" height="7.0" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="1124" y1="139.5" x2="1168" y2="139.5" stroke="#94a3b8"/><rect x="1120" y="146.0" width="52" height="7.0" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="1.1"/><line x1="1124" y1="149.5" x2="1168" y2="149.5" stroke="#94a3b8"/><rect x="1058" y="176" width="64" height="20" rx="4" class="tag-box"/><text x="1090.0" y="189.5" class="equip-label">Entoleter →</text><circle cx="1146" cy="186" r="14" fill="url(#darkMachineGrad)" stroke="#1e293b" stroke-width="1.3"/><circle cx="1146" cy="186" r="8" fill="#94a3b8"/><line x1="1146" y1="186" x2="1151.7" y2="191.7" stroke="#1e293b" stroke-width="2"/><line x1="1146" y1="186" x2="1140.3" y2="191.7" stroke="#1e293b" stroke-width="2"/><line x1="1146" y1="186" x2="1140.3" y2="180.3" stroke="#1e293b" stroke-width="2"/><line x1="1146" y1="186" x2="1151.7" y2="180.3" stroke="#1e293b" stroke-width="2"/><rect x="1121" y="218" width="22" height="72" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 1121 218 Q 1132.0 208 1143 218 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="1121" y1="239.6" x2="1143" y2="239.6" stroke="#94a3b8" stroke-width=".9"/><line x1="1121" y1="262.6" x2="1143" y2="262.6" stroke="#94a3b8" stroke-width=".9"/><line x1="1125.8" y1="221" x2="1125.8" y2="287" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="1121,290 1143,290 1132.0,306" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="1129.0" y="305" width="6" height="4" rx="1" fill="#475569"/><rect x="1149" y="218" width="22" height="72" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><path d="M 1149 218 Q 1160.0 208 1171 218 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.2"/><line x1="1149" y1="239.6" x2="1171" y2="239.6" stroke="#94a3b8" stroke-width=".9"/><line x1="1149" y1="262.6" x2="1171" y2="262.6" stroke="#94a3b8" stroke-width=".9"/><line x1="1153.8" y1="221" x2="1153.8" y2="287" stroke="#fff" stroke-opacity=".6" stroke-width="1.4"/><polygon points="1149,290 1171,290 1160.0,306" fill="#94a3b8" stroke="#64748b" stroke-width="1.2"/><rect x="1157.0" y="305" width="6" height="4" rx="1" fill="#475569"/><rect x="1104" y="346" width="84" height="28" rx="4" class="tag-box"/><text x="1146.0" y="358" class="equip-label">Silos de producto</text><text x="1146" y="369" class="equip-sublabel">terminado</text><rect x="1081" y="408" width="26" height="44" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="1084" y="411" width="20" height="38" rx="2" fill="none" stroke="#94a3b8"/><rect x="1086" y="414" width="16" height="12" fill="#0f172a"/><circle cx="1090" cy="434" r="2.5" fill="#22c55e"/><circle cx="1098" cy="434" r="2.5" fill="#ef4444"/><rect x="1091" y="440" width="6" height="3" rx="1" fill="#64748b"/><text x="1094" y="464" class="equip-label">CCM</text>
+<g class="group-prod"><path d="M 896 232 L 896 264" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 928 232 L 928 248 L 975 248 L 975 264" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 960 232 L 960 242 L 1045 242 L 1045 264" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 905 350 L 905 390 L 1094 390 L 1094 136 L 1118 136" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 975 350 L 975 390" class="flow-prod"/><path d="M 1045 350 L 1045 390" class="flow-prod"/><path d="M 1146 158 L 1146 172" class="flow-prod"/><path d="M 1146 199 L 1146 216" class="flow-prod"/><path d="M 1132 306 L 1132 324 L 1160 324 L 1160 306" class="flow-prod"/><path d="M 1146 324 L 1146 344" class="flow-prod"/><path d="M 1146 374 L 1146 498 L 1212 498 L 1212 105 L 1236 105" class="flow-prod" marker-end="url(#arrowProd)"/></g></g>
+<g id="equip-05"><polygon points="1228,118 1260,118 1250,142 1238,142" fill="url(#siloGrad)" stroke="#64748b" stroke-width="1.2"/><rect x="1272" y="114" width="160" height="32" rx="6" fill="#1e2638" stroke="#334155" stroke-dasharray="3 2"/><text x="1352" y="134" class="equip-label" fill="#64748b">NÚCLEOS 2 · 3</text><g transform="translate(1228,162)"><rect width="44" height="92" rx="5" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="5" y="6" width="34" height="52" rx="4" fill="url(#darkMachineGrad)" stroke="#0f172a"/><rect x="7" y="8" width="30" height="48" rx="3" fill="#0f172a"/><rect x="19" y="10" width="6" height="30" fill="#e2e8f0"/><rect x="14" y="40" width="16" height="12" rx="2" fill="#cbd5e1"/><text x="22" y="76" class="equip-label">N1</text></g><g transform="translate(1280,162)"><rect width="44" height="92" rx="5" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="5" y="6" width="34" height="52" rx="4" fill="url(#darkMachineGrad)" stroke="#0f172a"/><rect x="7" y="8" width="30" height="48" rx="3" fill="#0f172a"/><rect x="19" y="10" width="6" height="30" fill="#e2e8f0"/><rect x="14" y="40" width="16" height="12" rx="2" fill="#cbd5e1"/><text x="22" y="76" class="equip-label">N4</text></g><g transform="translate(1332,162)"><rect width="44" height="92" rx="5" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="5" y="6" width="34" height="52" rx="4" fill="url(#darkMachineGrad)" stroke="#0f172a"/><rect x="7" y="8" width="30" height="48" rx="3" fill="#0f172a"/><rect x="19" y="10" width="6" height="30" fill="#e2e8f0"/><rect x="14" y="40" width="16" height="12" rx="2" fill="#cbd5e1"/><polygon points="22,22 27,30 22,38 17,30" fill="#f59e0b"/><text x="22" y="76" class="equip-label">N5</text></g><g transform="translate(1384,162)"><rect width="44" height="92" rx="5" fill="#1e2638" stroke="#334155" stroke-width="1.3"/><rect x="5" y="6" width="34" height="52" rx="4" fill="url(#darkMachineGrad)" stroke="#0f172a"/><rect x="7" y="8" width="30" height="48" rx="3" fill="#0f172a"/><rect x="19" y="10" width="6" height="30" fill="#e2e8f0"/><rect x="14" y="40" width="16" height="12" rx="2" fill="#cbd5e1"/><text x="22" y="76" class="equip-label">N6</text></g><rect x="1362" y="348" width="68" height="36" rx="5" fill="url(#darkMachineGrad)" stroke="#1e293b"/><rect x="1370" y="356" width="50" height="20" rx="3" fill="#f97316" stroke="#9a3412"/><rect x="1370" y="356" width="50" height="6" rx="3" fill="#fff" opacity=".3"/><circle cx="1368" cy="366" r="2.4" fill="#cbd5e1"/><circle cx="1424" cy="366" r="2.4" fill="#cbd5e1"/><text x="1396" y="396" class="equip-label">Enfardado</text><rect x="1262" y="336" width="84" height="68" rx="6" fill="#1e2638" stroke="#334155" stroke-width="1.2"/><text x="1304" y="352" class="equip-label">PALETAS</text><rect x="1280" y="360" width="16" height="10" rx="2" fill="#fde047" stroke="#ca8a04"/><line x1="1283" y1="364" x2="1293" y2="364" stroke="#ca8a04" stroke-opacity=".6"/><rect x="1298" y="360" width="16" height="10" rx="2" fill="#fde047" stroke="#ca8a04"/><line x1="1301" y1="364" x2="1311" y2="364" stroke="#ca8a04" stroke-opacity=".6"/><rect x="1316" y="360" width="16" height="10" rx="2" fill="#fde047" stroke="#ca8a04"/><line x1="1319" y1="364" x2="1329" y2="364" stroke="#ca8a04" stroke-opacity=".6"/><rect x="1280" y="372" width="16" height="10" rx="2" fill="#facc15" stroke="#ca8a04"/><line x1="1283" y1="376" x2="1293" y2="376" stroke="#ca8a04" stroke-opacity=".6"/><rect x="1298" y="372" width="16" height="10" rx="2" fill="#facc15" stroke="#ca8a04"/><line x1="1301" y1="376" x2="1311" y2="376" stroke="#ca8a04" stroke-opacity=".6"/><rect x="1316" y="372" width="16" height="10" rx="2" fill="#facc15" stroke="#ca8a04"/><line x1="1319" y1="376" x2="1329" y2="376" stroke="#ca8a04" stroke-opacity=".6"/><rect x="1276" y="384" width="60" height="5" fill="#b45309"/><rect x="1280" y="389" width="8" height="4" fill="#92400e"/><rect x="1324" y="389" width="8" height="4" fill="#92400e"/><rect x="1278" y="410" width="56" height="18" rx="4" class="tag-box"/><text x="1306.0" y="422.5" class="equip-label">Paletizado</text><rect x="1368" y="472" width="66" height="20" rx="4" class="tag-box"/><text x="1401.0" y="485.5" class="equip-label">Despacho →</text><rect x="1368" y="502" width="66" height="20" rx="4" class="tag-box-red"/><text x="1401.0" y="515.5" class="equip-label" fill="#fca5a5">ABA Ext. →</text><rect x="1223" y="408" width="26" height="44" rx="3" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/><rect x="1226" y="411" width="20" height="38" rx="2" fill="none" stroke="#94a3b8"/><rect x="1228" y="414" width="16" height="12" fill="#0f172a"/><circle cx="1232" cy="434" r="2.5" fill="#22c55e"/><circle cx="1240" cy="434" r="2.5" fill="#ef4444"/><rect x="1233" y="440" width="6" height="3" rx="1" fill="#64748b"/><text x="1236" y="464" class="equip-label">CCM</text>
+<g class="group-prod"><path d="M 1244 142 L 1244 152 L 1406 152 L 1406 160" class="flow-prod"/><path d="M 1250 152 L 1250 160" class="flow-prod"/><path d="M 1302 152 L 1302 160" class="flow-prod"/><path d="M 1354 152 L 1354 160" class="flow-prod"/><path d="M 1354 254 L 1354 320 L 1396 320 L 1396 346" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 1250 254 L 1250 320 L 1354 320" class="flow-prod"/><path d="M 1302 254 L 1302 320" class="flow-prod"/><path d="M 1406 254 L 1406 320 L 1396 320" class="flow-prod"/><path d="M 1362 366 L 1348 366" class="flow-prod" marker-end="url(#arrowProd)"/><path d="M 1334 419 L 1401 419 L 1401 470" class="flow-prod" marker-end="url(#arrowProd)"/></g></g>
+<rect class="dg-hit" x="10" y="10" width="248" height="535" rx="12" onclick="openBlock(1)"><title>Tocar para entrar a esta etapa</title></rect>
+<rect class="dg-hit" x="270" y="10" width="298" height="535" rx="12" onclick="openBlock(2)"><title>Tocar para entrar a esta etapa</title></rect>
+<rect class="dg-hit" x="580" y="10" width="268" height="535" rx="12" onclick="openBlock(3)"><title>Tocar para entrar a esta etapa</title></rect>
+<rect class="dg-hit" x="860" y="10" width="332" height="535" rx="12" onclick="openBlock(4)"><title>Tocar para entrar a esta etapa</title></rect>
+<rect class="dg-hit" x="1204" y="10" width="246" height="535" rx="12" onclick="openBlock(5)"><title>Tocar para entrar a esta etapa</title></rect>
+</svg>
             </div>
-            <div id="docsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
+        </section>
+
+        <!-- VISTA: ETAPA -->
+        <section id="viewStage" class="space-y-6 hidden">
+            <button type="button" onclick="showView('diagram')" class="text-xs text-scada-cyan border border-scada-cyan/40 rounded px-3 py-1.5 hover:bg-scada-cyan/10 transition">
+                <i class="fa-solid fa-arrow-left mr-1"></i> Volver al diagrama
+            </button>
+            <div class="flex items-center glass-panel p-5 rounded-xl">
+                <div class="flex items-center space-x-4">
+                    <div id="stageIconContainer" class="w-14 h-14 rounded-xl bg-scada-cyan/10 border border-scada-cyan/30 flex items-center justify-center text-scada-cyan text-2xl shadow-inner"></div>
+                    <div>
+                        <span id="stageBadge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-scada-cyan/20 text-scada-cyan border border-scada-cyan/40"></span>
+                        <h2 id="stageTitle" class="text-2xl font-bold text-white tracking-wide mt-1"></h2>
+                    </div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div class="lg:col-span-7">
+                    <div class="glass-panel p-6 rounded-xl border border-scada-border h-full">
+                        <div class="border-b border-scada-border pb-3 mb-4">
+                            <h3 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-file-lines text-scada-cyan"></i> Descripción del Proceso
+                            </h3>
+                        </div>
+                        <div id="stageDescription" class="text-sm text-slate-300 leading-relaxed space-y-4 font-normal"></div>
+                    </div>
+                </div>
+                <div class="lg:col-span-5">
+                    <div class="glass-panel p-6 rounded-xl border border-scada-border h-full">
+                        <div class="flex items-center justify-between border-b border-scada-border pb-3 mb-4">
+                            <h3 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                                <i class="fa-solid fa-gears text-scada-cyan"></i> Equipos
+                            </h3>
+                            <span id="equipmentCountBadge" class="text-xs font-mono bg-scada-cyan/20 text-scada-cyan px-2.5 py-1 rounded border border-scada-cyan/40"></span>
+                        </div>
+                        <div id="equipmentList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="docsSection" class="glass-panel p-6 rounded-xl border border-scada-border hidden">
+                <div class="flex items-center justify-between border-b border-scada-border pb-3 mb-4">
+                    <h3 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-file-pdf text-scada-cyan"></i> Documentos
+                    </h3>
+                    <span class="text-xs text-slate-400">Códigos de motores</span>
+                </div>
+                <div id="docsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- VISTA: GLOSARIO -->
+        <section id="viewGlossary" class="hidden">
+            <div class="glass-panel p-6 rounded-xl border border-scada-border">
+                <div class="flex items-center justify-between border-b border-scada-border pb-3 mb-4">
+                    <h2 class="text-base font-bold uppercase tracking-wider text-slate-200 flex items-center gap-2">
+                        <i class="fa-solid fa-book text-scada-cyan"></i> Glosario
+                    </h2>
+                    <span id="glossaryCount" class="text-xs font-mono bg-scada-cyan/20 text-scada-cyan px-2.5 py-1 rounded border border-scada-cyan/40"></span>
+                </div>
+                <div id="glossaryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            </div>
+        </section>
 
     </main>
 
@@ -116,16 +239,42 @@
         </div>
     </footer>
 
+    <!-- DIAGRAMA A PANTALLA COMPLETA -->
+    <div id="dgFit"><div class="bar"><button type="button" class="dg-btn" onclick="rotateFit()">⟳ Girar</button><button type="button" class="dg-btn" onclick="closeFit()">✕ Cerrar</button></div><div id="dgFitBox"></div></div>
+
+    <!-- MENÚ DE ETAPAS DEL BLOQUE -->
+    <div id="dgMenu" class="fixed inset-0 z-[110] bg-black/80 backdrop-blur-sm hidden items-center justify-center p-4" onclick="if(event.target===this)closeMenu()">
+        <div class="glass-panel max-w-sm w-full rounded-xl border border-scada-cyan/40 shadow-2xl p-6">
+            <div class="flex items-start justify-between gap-3 mb-1">
+                <h3 id="menuTitle" class="text-lg font-bold text-white"></h3>
+                <button type="button" onclick="closeMenu()" class="text-slate-400 hover:text-white text-lg" aria-label="Cerrar"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-400 mb-4">Elige la etapa a la que quieres entrar:</p>
+            <div id="menuList" class="space-y-2"></div>
+        </div>
+    </div>
+
     <script>
+        // Etapas. Cada equipo es un texto, o una pareja [nombre, descripción].
         const stagesData = [
             {
                 id: 1, name: "Recepción", icon: "fa-truck-field",
-                        description: `
-            <p>Recepción y clasificación inicial de materia prima (maíz nacional e importado) proveniente del transporte terrestre.</p>
-            <p>Las gandolas y camiones se pesan en <strong>balanzas de pesaje estático</strong> y se toman <strong>muestras de control de calidad</strong>. Luego descargan en las <strong>tolvas de Recepción 1 y 2</strong>, protegidas con rejillas metálicas.</p>
-            <p>Desde las tolvas, <strong>transportadores de cadenas (BKT / Redler)</strong> llevan el grano hacia los <strong>elevadores de cangilones</strong>. En el cabezal del elevador, un <strong>sistema de aspiración con filtro de mangas</strong> extrae el polvo en suspensión.</p>
-            <p>En la prelimpieza, el grano pasa por un <strong>tamiz rotativo</strong> que remueve las impurezas gruesas, por las <strong>separadoras de grano</strong> para una clasificación fina (su residuo se destina a subproducto) y por un <strong>imán rotativo</strong> que retiene partículas metálicas. Finalmente se almacena en el <strong>silo de reposo</strong>, donde el grano se homogeniza temporalmente antes del secado.</p>`,
-        equipment: ["Balanzas de Pesaje Estático", "Tolvas de Descarga (Recepción 1 y 2)", "Transportadores de Cadenas BKT", "Elevadores de Cangilones", "Sistema de Aspiración y Filtro de Mangas", "Tamiz Rotativo", "Separadoras de Grano", "Imán Rotativo", "Silo de Reposo"],
+                description: `
+                    <p>Recepción y clasificación inicial de materia prima (maíz nacional e importado) proveniente del transporte terrestre.</p>
+                    <p>Las gandolas y camiones se pesan en <strong>balanzas de pesaje estático</strong> y se toman <strong>muestras de control de calidad</strong>. Luego descargan en las <strong>tolvas de Recepción 1 y 2</strong>, protegidas con rejillas metálicas.</p>
+                    <p>Desde las tolvas, <strong>transportadores de cadenas (BKT / Redler)</strong> llevan el grano hacia los <strong>elevadores de cangilones</strong>. En el cabezal del elevador, un <strong>sistema de aspiración con filtro de mangas</strong> extrae el polvo en suspensión.</p>
+                    <p>En la prelimpieza, el grano pasa por un <strong>tamiz rotativo</strong> que remueve las impurezas gruesas, por las <strong>separadoras de grano</strong> para una clasificación fina (su residuo se destina a subproducto) y por un <strong>imán rotativo</strong> que retiene partículas metálicas. Finalmente se almacena en el <strong>silo de reposo</strong>, donde el grano se homogeniza temporalmente antes del secado.</p>`,
+                equipment: [
+                    ["Balanzas de Pesaje Estático (gandolas y camiones)", "Pesan los camiones que llegan con maíz nacional o importado."],
+                    ["Tolvas de Descarga (Recepción 1 y 2)", "Reciben el grano descargado; tienen rejillas metálicas de protección."],
+                    ["Transportadores de Cadenas BKT / Redler", "Arrastran el grano hacia los elevadores de cangilones."],
+                    ["Elevadores de Cangilones", "Suben el grano hasta el nivel del siguiente equipo."],
+                    ["Sistema de Aspiración y Filtro de Mangas", "Extrae el polvo en suspensión en el cabezal del elevador."],
+                    ["Tamiz Rotativo", "Remueve las impurezas gruesas del grano."],
+                    ["Separadoras de Grano", "Hacen la clasificación fina; su residuo se destina a subproducto."],
+                    ["Imán Rotativo", "Retiene las partículas metálicas ferrosas."],
+                    ["Silo de Reposo", "Almacena y homogeniza el grano antes del secado."]
+                ],
                 docs: [["Equipos de Recepción y Preparación", "equipos-recepcion.pdf"]]
             },
             {
@@ -133,7 +282,7 @@
                 description: `
                     <p>Proceso térmico continuo para la reducción controlada de humedad en el maíz recién recibido.</p>
                     <p>Utiliza <strong>secadoras industriales de columna y flujo continuo</strong> altamente eficientes, garantizando la conservación idónea del grano y previniendo la proliferación de hongos e impurezas orgánicas.</p>`,
-                equipment: ["Secadoras Industriales de Columna", "Secadoras de Flujo"],
+                equipment: ["Secadoras Industriales de Columna", "Secadoras de Flujo Continuo"],
                 docs: []
             },
             {
@@ -189,11 +338,32 @@
             }
         ];
 
-        let activeStageId = 1;
+        // Glosario (borrador por validar).
+        const glossary = [
+            ["Bühler", "Marca de los molinos de rodillos usados en la molienda."],
+            ["BKT / Redler", "Transportador de cadena que arrastra el grano dentro de un ducto cerrado."],
+            ["Degerminación", "Separación del germen y la cascarilla del endospermo, de donde se obtiene la harina."],
+            ["Elevador de cangilones", "Elevador vertical con cubetas (cangilones) fijadas a una banda o cadena que sube el grano."],
+            ["Enfardadora", "Equipo que agrupa las bolsas para formar bultos antes del paletizado."],
+            ["Entoleter", "Equipo que pulveriza los grumos del producto antes del empaque."],
+            ["Imán rotativo", "Imán que retiene las partículas metálicas ferrosas que vienen con el grano."],
+            ["Premolienda", "Primera reducción de tamaño de la hojuela, después de los laminadores."],
+            ["Prelimpieza", "Remoción de impurezas gruesas antes del almacenamiento del grano."],
+            ["Rotoflow", "Dosificador mecánico que controla el flujo de grano hacia las cocinas."],
+            ["Satake", "Marca de equipos de molinería usados en degerminación y molienda."],
+            ["Separadora de grano", "Equipo de clasificación fina del grano; su residuo se destina a subproducto."],
+            ["Sifter", "Separador de tamices que clasifica el producto por tamaño de partícula."],
+            ["Subproducto", "Material que se separa del grano en la limpieza y no va al producto principal."],
+            ["Tamiz rotativo", "Cilindro de malla que gira y separa las impurezas gruesas del grano."],
+            ["Tarara", "Equipo que separa por aspiración el polvo, la paja y las partículas livianas."],
+            ["Tolva", "Depósito en forma de embudo que recibe el grano y lo dirige al siguiente equipo."]
+        ];
+
+        let activeView = 'diagram';   // 'diagram', 'glossary' o el número de una etapa
         let audioEnabled = true;
         let audioCtx = null;
 
-        window.addEventListener('DOMContentLoaded', () => { loadStage(1); });
+        window.addEventListener('DOMContentLoaded', () => { showView('diagram'); applyLineFilter(); });
 
         function playBeep(freq = 800, type = 'sine', duration = 0.08) {
             if (!audioEnabled) return;
@@ -223,28 +393,41 @@
         function renderTabs() {
             const container = document.getElementById('stageTabsContainer');
             container.innerHTML = '';
-            stagesData.forEach(stage => {
-                const isActive = stage.id === activeStageId;
+            const tabs = [{ key: 'diagram', label: 'Diagrama', icon: 'fa-diagram-project', num: '' }]
+                .concat(stagesData.map(s => ({ key: s.id, label: s.name, icon: s.icon, num: `0${s.id}.` })))
+                .concat([{ key: 'glossary', label: 'Glosario', icon: 'fa-book', num: '' }]);
+            tabs.forEach(t => {
+                const isActive = t.key === activeView;
                 const tab = document.createElement('button');
-                tab.onclick = () => { playBeep(600, 'triangle', 0.05); loadStage(stage.id); };
+                tab.onclick = () => { playBeep(600, 'triangle', 0.05); showView(t.key); };
                 tab.className = `flex items-center space-x-2 px-4 py-2 rounded-lg font-medium text-xs transition duration-200 uppercase tracking-wide whitespace-nowrap ${
                     isActive
                     ? 'bg-scada-cyan/20 text-scada-cyan border border-scada-cyan/50 shadow-lg shadow-scada-cyan/10 font-bold'
                     : 'bg-scada-card text-slate-400 hover:text-white border border-scada-border hover:border-slate-500'
                 }`;
                 tab.innerHTML = `
-                    <span class="font-mono text-[10px] opacity-75">0${stage.id}.</span>
-                    <i class="fa-solid ${stage.icon} text-sm"></i>
-                    <span>${stage.name}</span>`;
+                    ${t.num ? `<span class="font-mono text-[10px] opacity-75">${t.num}</span>` : ''}
+                    <i class="fa-solid ${t.icon} text-sm"></i>
+                    <span>${t.label}</span>`;
                 container.appendChild(tab);
             });
         }
 
+        function showView(key) {
+            activeView = key;
+            document.getElementById('searchInput').value = '';
+            document.getElementById('viewDiagram').classList.toggle('hidden', key !== 'diagram');
+            document.getElementById('viewGlossary').classList.toggle('hidden', key !== 'glossary');
+            document.getElementById('viewStage').classList.toggle('hidden', key === 'diagram' || key === 'glossary');
+            renderTabs();
+            if (key === 'glossary') renderGlossary(glossary);
+            else if (key !== 'diagram') loadStage(key);
+            window.scrollTo({ top: 0 });
+        }
+
         function loadStage(stageId) {
-            activeStageId = stageId;
             const stage = stagesData.find(s => s.id === stageId);
             if (!stage) return;
-            renderTabs();
             document.getElementById('stageBadge').innerText = `ETAPA 0${stage.id}`;
             document.getElementById('stageTitle').innerText = stage.name;
             document.getElementById('stageIconContainer').innerHTML = `<i class="fa-solid ${stage.icon}"></i>`;
@@ -252,27 +435,23 @@
             document.getElementById('equipmentCountBadge').innerText = `${stage.equipment.length} equipos`;
             renderEquipmentList(stage.equipment);
             renderDocs(stage.docs);
-            document.getElementById('searchInput').value = '';
         }
 
         function renderEquipmentList(equipment) {
             const container = document.getElementById('equipmentList');
             container.innerHTML = '';
-            equipment.forEach(name => {
+            equipment.forEach(e => {
+                const [name, desc] = Array.isArray(e) ? e : [e, ''];
                 const item = document.createElement('div');
-                item.className = "flex items-center space-x-3 bg-scada-bg/90 border border-scada-border p-3 rounded-lg";
+                item.className = "flex items-start space-x-3 bg-scada-bg/90 border border-scada-border p-3 rounded-lg";
                 item.innerHTML = `
-                    <span class="w-2 h-2 rounded-full bg-scada-cyan"></span>
-                    <span class="text-xs font-semibold text-slate-200">${name}</span>`;
+                    <span class="w-2 h-2 mt-1.5 rounded-full bg-scada-cyan shrink-0"></span>
+                    <div>
+                        <div class="text-xs font-semibold text-slate-200">${name}</div>
+                        ${desc ? `<div class="text-[11px] text-slate-400 mt-0.5 leading-snug">${desc}</div>` : ''}
+                    </div>`;
                 container.appendChild(item);
             });
-        }
-
-        function filterEquipment() {
-            const query = document.getElementById('searchInput').value.toLowerCase();
-            const stage = stagesData.find(s => s.id === activeStageId);
-            if (!stage) return;
-            renderEquipmentList(stage.equipment.filter(n => n.toLowerCase().includes(query)));
         }
 
         function renderDocs(docs) {
@@ -294,6 +473,89 @@
                 list.appendChild(a);
             });
         }
+
+        function renderGlossary(items) {
+            const list = document.getElementById('glossaryList');
+            list.innerHTML = '';
+            document.getElementById('glossaryCount').innerText = `${items.length} términos`;
+            items.forEach(([term, def]) => {
+                const card = document.createElement('div');
+                card.className = "bg-scada-bg/90 border border-scada-border p-3 rounded-lg";
+                card.innerHTML = `
+                    <div class="text-sm font-semibold text-scada-cyan">${term}</div>
+                    <div class="text-xs text-slate-300 mt-1 leading-snug">${def}</div>`;
+                list.appendChild(card);
+            });
+        }
+
+        function runSearch() {
+            const q = document.getElementById('searchInput').value.toLowerCase();
+            if (activeView === 'glossary') {
+                renderGlossary(glossary.filter(([t, d]) => t.toLowerCase().includes(q) || d.toLowerCase().includes(q)));
+            } else if (activeView !== 'diagram') {
+                const stage = stagesData.find(s => s.id === activeView);
+                renderEquipmentList(stage.equipment.filter(e => (Array.isArray(e) ? e[0] : e).toLowerCase().includes(q)));
+            }
+        }
+
+        // ----- Diagrama de proceso: bloques, menús y pantalla completa -----
+        const blockMenu = { 1: [1, 2, 3], 2: [4], 3: [5], 4: [6, 7], 5: [8] };
+        const blockTitle = { 1: "Recepción, Pre-limpieza", 2: "Limpieza, Desgerminación", 3: "Laminación", 4: "Molienda", 5: "Empaque" };
+
+        function openBlock(n) {
+            closeFit();
+            const ids = blockMenu[n];
+            if (ids.length === 1) { showView(ids[0]); return; }
+            document.getElementById('menuTitle').innerText = blockTitle[n];
+            const list = document.getElementById('menuList');
+            list.innerHTML = '';
+            ids.forEach(id => {
+                const s = stagesData.find(x => x.id === id);
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = "w-full flex items-center space-x-3 px-4 py-3 rounded-lg bg-scada-bg border border-scada-border hover:border-scada-cyan text-sm text-slate-200 hover:text-scada-cyan transition text-left";
+                b.innerHTML = `<span class="font-mono text-[11px] opacity-75">0${id}.</span><i class="fa-solid ${s.icon}"></i><span class="font-semibold">${s.name}</span>`;
+                b.onclick = () => { closeMenu(); showView(id); };
+                list.appendChild(b);
+            });
+            const m = document.getElementById('dgMenu');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeMenu() {
+            const m = document.getElementById('dgMenu');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+
+        let isolatedGroup = null, isFlowPaused = false;
+        function applyLineFilter() {
+            ['prod', 'sub', 'vapor', 'aire', 'energia'].forEach(g => {
+                const show = isolatedGroup === null || isolatedGroup === g;
+                document.querySelectorAll('.group-' + g).forEach(n => n.classList.toggle('line-hidden', !show));
+                const b = document.querySelector('.dg-legend-item[data-group="' + g + '"]');
+                if (b) { b.classList.toggle('active-solo', isolatedGroup === g); b.classList.toggle('dimmed', isolatedGroup !== null && isolatedGroup !== g); }
+            });
+        }
+        function toggleLine(g) { isolatedGroup = (isolatedGroup === g) ? null : g; applyLineFilter(); }
+        function showAllLines() { isolatedGroup = null; applyLineFilter(); }
+        function toggleFlowAnimation() {
+            isFlowPaused = !isFlowPaused;
+            document.querySelectorAll('svg').forEach(s => s.classList.toggle('flow-paused', isFlowPaused));
+            document.getElementById('btn-toggle-flow').textContent = isFlowPaused ? 'Reanudar flujo' : 'Pausar flujo';
+        }
+        function openFit() {
+            const box = document.getElementById('dgFitBox');
+            box.innerHTML = '';
+            const c = document.getElementById('process-svg').cloneNode(true);
+            c.removeAttribute('id'); c.removeAttribute('height');
+            if (isFlowPaused) c.classList.add('flow-paused');
+            box.appendChild(c);
+            box.classList.toggle('rot', window.innerHeight > window.innerWidth);
+            document.getElementById('dgFit').classList.add('on');
+            document.body.style.overflow = 'hidden';
+            applyLineFilter();
+        }
+        function rotateFit() { document.getElementById('dgFitBox').classList.toggle('rot'); }
+        function closeFit() { document.getElementById('dgFit').classList.remove('on'); document.body.style.overflow = ''; }
     </script>
 </body>
 </html>
