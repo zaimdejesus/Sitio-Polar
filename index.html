@@ -395,11 +395,12 @@ svg#process-svg{width:100%;min-width:1180px;max-width:1650px;height:auto;display
             container.innerHTML = '';
             const tabs = [{ key: 'diagram', label: 'Diagrama', icon: 'fa-diagram-project', num: '' }]
                 .concat(stagesData.map(s => ({ key: s.id, label: s.name, icon: s.icon, num: `0${s.id}.` })))
+                .concat([{ key: 'sim', label: 'Simulador', icon: 'fa-calculator', num: '', href: 'simulador.html' }])
                 .concat([{ key: 'glossary', label: 'Glosario', icon: 'fa-book', num: '' }]);
             tabs.forEach(t => {
                 const isActive = t.key === activeView;
                 const tab = document.createElement('button');
-                tab.onclick = () => { playBeep(600, 'triangle', 0.05); showView(t.key); };
+                tab.onclick = () => { playBeep(600, 'triangle', 0.05); if (t.href) { window.location.href = t.href; } else { showView(t.key); } };
                 tab.className = `flex items-center space-x-2 px-4 py-2 rounded-lg font-medium text-xs transition duration-200 uppercase tracking-wide whitespace-nowrap ${
                     isActive
                     ? 'bg-scada-cyan/20 text-scada-cyan border border-scada-cyan/50 shadow-lg shadow-scada-cyan/10 font-bold'
