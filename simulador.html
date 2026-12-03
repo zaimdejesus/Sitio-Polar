@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google" content="notranslate">
+<title>Simulador de balance de masa - Harina de maíz precocida</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<script>
+tailwind.config={darkMode:'class',theme:{extend:{fontFamily:{sans:['Inter','sans-serif'],mono:['JetBrains Mono','monospace']},colors:{scada:{bg:'#0b1120',panel:'#111827',card:'#1e293b',border:'#334155'}}}}}
+</script>
+<style>
+body{background:#0b1120;color:#f8fafc}
+input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{background:#334155;height:.45rem;border-radius:.5rem}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;margin-top:-5px;background:#eab308;height:1.15rem;width:1.15rem;border-radius:50%;border:2px solid #0b1120;box-shadow:0 0 8px rgba(234,179,8,.6)}
+input[type=range]::-moz-range-track{background:#334155;height:.45rem;border-radius:.5rem}
+input[type=range]::-moz-range-thumb{background:#eab308;height:1rem;width:1rem;border-radius:50%;border:2px solid #0b1120}
+</style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+<div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3"><i class="fa-solid fa-circle-check text-xl"></i><span id="toast-msg" class="font-medium text-sm"></span></div>
+
+<header class="bg-scada-panel border-b border-scada-border sticky top-0 z-30 shadow-lg">
+ <div class="max-w-7xl mx-auto px-4 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+  <div class="flex items-center gap-3">
+   <a href="index.html" class="shrink-0 px-3 py-2 text-xs font-semibold rounded-lg border border-yellow-500/40 text-yellow-400 hover:bg-yellow-500/10 transition"><i class="fa-solid fa-arrow-left mr-1"></i> Volver al sitio</a>
+   <div>
+    <div class="flex flex-wrap items-center gap-2">
+     <h1 class="text-lg font-bold text-white">Simulador de balance de masa</h1>
+     <span class="px-2 py-0.5 text-[10px] font-mono font-bold uppercase bg-yellow-500/20 text-yellow-400 border border-yellow-500/40 rounded-md">Simulación</span>
+    </div>
+    <p class="text-xs text-slate-400">Harina de maíz precocida · valores de ejemplo (supuestos), no son datos reales de la planta</p>
+   </div>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+   <button onclick="applyPreset('imported')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-cyan-950/60 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/40"><i class="fa-solid fa-ship mr-1"></i> Lote importado</button>
+   <button onclick="applyPreset('harvest')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-950/60 hover:bg-amber-900/60 text-amber-300 border border-amber-500/40"><i class="fa-solid fa-tractor mr-1"></i> Cosecha nacional</button>
+   <button onclick="applyPreset('standard100')" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600"><i class="fa-solid fa-industry mr-1"></i> Turno 100 t</button>
+  </div>
+ </div>
+</header>
+
+<main class="flex-grow max-w-7xl w-full mx-auto px-4 py-6 space-y-6">
+
+ <section class="grid grid-cols-2 lg:grid-cols-5 gap-3" id="kpis"></section>
+
+ <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+  <aside class="lg:col-span-4 bg-scada-panel border border-scada-border rounded-2xl p-5 space-y-4 h-fit">
+   <h3 class="font-bold text-base text-white border-b border-scada-border pb-3"><i class="fa-solid fa-sliders text-yellow-400 mr-2"></i>Parámetros</h3>
+
+   <div class="space-y-2 bg-slate-900/90 p-3.5 rounded-xl border border-slate-700">
+    <div class="flex items-center justify-between gap-2">
+     <label class="text-xs font-bold uppercase tracking-wider text-slate-200"><i class="fa-solid fa-route text-yellow-400 mr-1"></i> Origen del lote</label>
+     <span id="dryer-badge" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded"></span>
+    </div>
+    <div id="origin-btns" class="grid gap-2"></div>
+   </div>
+
+   <div id="controls" class="space-y-3"></div>
+
+   <div class="space-y-2 bg-scada-card/60 p-3.5 rounded-xl border border-slate-700/70">
+    <label class="text-xs font-semibold text-slate-300 block">Formato de empaque final</label>
+    <div class="grid grid-cols-2 gap-2" id="pack-btns"></div>
+    <p class="text-[10px] text-slate-500">Paletas: 50 pacas o 100 bultos por paleta (supuesto).</p>
+   </div>
+  </aside>
+
+  <div class="lg:col-span-8 space-y-6">
+   <section class="bg-scada-panel border border-scada-border rounded-2xl p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 border-b border-scada-border pb-3">
+     <h3 class="font-bold text-base text-white"><i class="fa-solid fa-diagram-project text-yellow-400 mr-2"></i>Recorrido del lote (etapas del sitio)</h3>
+     <span id="route" class="px-2.5 py-1 rounded-md text-xs font-mono font-bold border"></span>
+    </div>
+    <div id="pipeline" class="grid grid-cols-1 md:grid-cols-5 gap-3"></div>
+    <p class="text-[11px] text-slate-500 mt-3">El silo (etapa 03) no cambia la masa. La humidificación (etapa 07) no se modela: no suma el agua agregada.</p>
+   </section>
+
+   <div class="grid grid-cols-1 md:grid-cols-12 gap-6">
+    <section class="md:col-span-5 bg-scada-panel border border-scada-border rounded-2xl p-5">
+     <h3 class="font-bold text-sm text-white mb-1"><i class="fa-solid fa-chart-column text-yellow-400 mr-2"></i>Desglose de masa (t)</h3>
+     <p class="text-xs text-slate-400 mb-3">Entradas: maíz crudo y premezcla. Salidas: el resto.</p>
+     <div class="relative h-60"><canvas id="massChart"></canvas></div>
+     <div id="legend" class="mt-3 pt-3 border-t border-scada-border grid grid-cols-2 gap-2 text-[11px] font-mono"></div>
+    </section>
+    <section class="md:col-span-7 bg-scada-panel border border-scada-border rounded-2xl p-5">
+     <div class="flex items-center justify-between mb-3 gap-2">
+      <h3 class="font-bold text-sm text-white"><i class="fa-solid fa-table-list text-yellow-400 mr-2"></i>Balance por etapa (t)</h3>
+      <button onclick="copyReport()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-yellow-500 hover:bg-yellow-400 text-slate-950"><i class="fa-solid fa-copy mr-1"></i> Copiar reporte</button>
+     </div>
+     <div class="overflow-x-auto"><table class="w-full text-left">
+      <thead><tr class="border-b border-slate-700 text-[11px] font-mono uppercase text-slate-400"><th class="py-2 pr-2">Etapa</th><th class="py-2 px-2 text-right">Entra</th><th class="py-2 px-2 text-right">Se pierde (−) / suma (+)</th><th class="py-2 pl-2 text-right">Sale</th></tr></thead>
+      <tbody id="tbody" class="divide-y divide-slate-800 text-xs font-mono"></tbody></table></div>
+     <div id="closure" class="mt-3 text-xs font-mono rounded-lg px-3 py-2 border"></div>
+     <div id="note" class="mt-3 rounded-xl p-3 text-xs text-slate-300 border"></div>
+    </section>
+   </div>
+  </div>
+ </div>
+</main>
+
+<footer class="bg-scada-panel border-t border-scada-border py-4 mt-8 text-xs text-slate-400">
+ <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row justify-between gap-2">
+  <p>Herramienta didáctica · Pasantía Planta Chivacoa · Los porcentajes son valores de ejemplo, no datos reales de la planta.</p>
+  <p class="font-mono text-slate-500">Entradas (maíz + premezcla) = harina + subproductos + agua + impurezas + merma</p>
+ </div>
+</footer>
+
+<script>
+const S={origin:'imported',unit:'ton',mass:100,moisture:12.5,target:12.5,imp:1.8,ext:71,loss:0.8,pack:20};
+const LIM={mass:[0,1000000],moisture:[5,40],target:[10,14.5],imp:[0,15],ext:[50,85],loss:[0,10]};
+const CTRL=[
+ {k:'mass',label:'Maíz blanco crudo entrante',sl:[10,500,1],step:1,color:'yellow',hint:()=>'Rango del control: 10 a 500 t'},
+ {k:'moisture',label:'Humedad inicial del grano (%)',sl:[11.5,25,0.1],step:0.1,color:'sky',hint:()=>''},
+ {k:'target',label:'Humedad objetivo para silos (%)',sl:[11.5,14,0.1],step:0.1,color:'slate',hint:()=>'Solo se usa si hay secado'},
+ {k:'imp',label:'Impurezas en pre-limpieza (%)',sl:[0.5,8,0.1],step:0.1,color:'rose',hint:()=>'Tusa, polvo y piedras'},
+ {k:'ext',label:'Extracción de endospermo (%)',sl:[60,80,0.5],step:0.5,color:'teal',hint:()=>'Grits limpios tras la desgerminación'},
+ {k:'loss',label:'Pérdidas de molienda y empaque (%)',sl:[0.2,3,0.1],step:0.1,color:'amber',hint:()=>'Línea SIG / Rovema'}
+];
+const TXT={yellow:'text-yellow-400',sky:'text-sky-400',slate:'text-slate-200',rose:'text-rose-400',teal:'text-teal-400',amber:'text-amber-400'};
+const f2=n=>n.toLocaleString('es-VE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,isNaN(v)?a:v));
+let chart=null,lastReport='',R=null;
+
+function compute(s){
+ const M0=s.mass,H=s.moisture,Ht=s.target;
+ const dry=s.origin==='harvest'?H>Ht:s.origin==='auto'?(H>13.5&&H>Ht):false;
+ const imp=M0*s.imp/100, M1=M0-imp;
+ const water=dry?M1*((H-Ht)/(100-Ht)):0, M2=M1-water;
+ const grits=M2*s.ext/100, by=M2-grits;
+ const premix=grits*0.002, flour=grits+premix;
+ const loss=flour*s.loss/100, net=flour-loss;
+ const inT=M0+premix, outT=net+by+water+imp+loss;
+ const kg=Math.floor(net*1000), units=Math.floor(kg/s.pack), perPal=s.pack===20?50:100;
+ return {M0,H,Ht,dry,imp,M1,water,M2,grits,by,premix,flour,loss,net,inT,outT,diff:inT-outT,kg,units,pallets:Math.ceil(units/perPal),perPal,yield:M0>0?net/M0*100:0};
+}
+
+function buildUI(){
+ document.getElementById('controls').innerHTML=CTRL.map(c=>`
+ <div class="space-y-2 bg-scada-card/60 p-3.5 rounded-xl border border-slate-700/70">
+  <div class="flex justify-between items-center gap-2">
+   <label class="text-xs font-semibold text-slate-300">${c.label}</label>
+   ${c.k==='mass'?`<div class="flex bg-slate-900 rounded-lg p-0.5 border border-slate-700"><button id="u-ton" onclick="setUnit('ton')" class="px-2 py-0.5 text-xs font-mono font-bold rounded"></button><button id="u-kg" onclick="setUnit('kg')" class="px-2 py-0.5 text-xs font-mono font-bold rounded"></button></div>`:''}
+  </div>
+  <div class="flex items-center gap-3">
+   <input type="range" id="sl-${c.k}" min="${c.sl[0]}" max="${c.sl[1]}" step="${c.sl[2]}" class="w-full">
+   <input type="number" id="in-${c.k}" step="any" class="w-24 bg-slate-900 border border-slate-600 rounded-lg px-2 py-1.5 text-right font-mono text-sm font-bold ${TXT[c.color]} focus:outline-none focus:border-yellow-400">
+  </div>
+  <p class="text-[11px] text-slate-400 flex justify-between"><span>${c.hint()}</span><span id="alt-${c.k}" class="font-mono text-slate-300"></span></p>
+ </div>`).join('');
+ CTRL.forEach(c=>{
+  const sl=document.getElementById('sl-'+c.k), inp=document.getElementById('in-'+c.k);
+  const set=v=>{ if(c.k==='mass') S.mass=S.unit==='ton'?v:v/1000; else S[c.k]=v; update(); };
+  sl.addEventListener('input',e=>{const v=parseFloat(e.target.value); inp.value=v; set(v);});
+  inp.addEventListener('input',e=>{ // sin límites mientras se escribe: se corrige al salir del campo
+   const raw=parseFloat(e.target.value); if(isNaN(raw)) return;
+   const [a,b]=c.k==='mass'?(S.unit==='ton'?LIM.mass:[0,LIM.mass[1]*1000]):LIM[c.k];
+   const v=clamp(raw,a,b); sl.value=v; set(v);});
+  inp.addEventListener('blur',()=>syncInputs());
+ });
+ document.getElementById('origin-btns').innerHTML=[
+  ['imported','fa-ship','text-cyan-400','Maíz importado','Grano seco · el secado no se usa'],
+  ['harvest','fa-tractor','text-amber-400','Maíz nacional (cosecha)','Grano húmedo · el secado entra en operación'],
+  ['auto','fa-microchip','text-emerald-400','Automático según humedad','Seca si la humedad es mayor a 13.5 %']
+ ].map(o=>`<button id="o-${o[0]}" onclick="setOrigin('${o[0]}')" class="p-2.5 rounded-xl border-2 text-left transition"><div class="text-xs font-bold text-white"><i class="fa-solid ${o[1]} ${o[2]} mr-1"></i>${o[3]}</div><div class="text-[11px] text-slate-400 mt-0.5">${o[4]}</div></button>`).join('');
+ document.getElementById('pack-btns').innerHTML=[[20,'Paca 20 kg','20 paq × 1 kg'],[10,'Bulto 10 kg','10 paq × 1 kg']].map(p=>`<button id="p-${p[0]}" onclick="setPack(${p[0]})" class="p-2.5 rounded-xl border-2 text-left transition"><div class="text-xs font-bold text-white">${p[1]}</div><div class="text-[11px] font-mono text-slate-400">${p[2]}</div></button>`).join('');
+ document.getElementById('kpis').innerHTML=['in','out','by','water','bales'].map(k=>`<div id="k-${k}" class="bg-scada-card border border-scada-border rounded-2xl p-4"></div>`).join('')
+ ;document.getElementById('kpis').lastElementChild.classList.add('col-span-2','lg:col-span-1');
+ document.getElementById('pipeline').innerHTML=[1,2,3,4,5].map(i=>`<div id="st-${i}" class="rounded-xl p-3 flex flex-col justify-between border"></div>`).join('');
+}
+
+function syncInputs(){
+ const m=S.unit==='ton'?S.mass:S.mass*1000;
+ const vals={mass:m,moisture:S.moisture,target:S.target,imp:S.imp,ext:S.ext,loss:S.loss};
+ CTRL.forEach(c=>{ const sl=document.getElementById('sl-'+c.k), inp=document.getElementById('in-'+c.k);
+  if(c.k==='mass'){ if(S.unit==='ton'){sl.min=10;sl.max=500;sl.step=1;}else{sl.min=10000;sl.max=500000;sl.step=1000;} }
+  sl.value=vals[c.k]; inp.value=c.k==='mass'?(S.unit==='ton'?+vals.mass.toFixed(2):Math.round(vals.mass)):vals[c.k]; });
+}
+function setUnit(u){S.unit=u;syncInputs();update();}
+function setOrigin(o){S.origin=o;
+ if(o==='imported'&&S.moisture>13.5){S.moisture=12.5;}
+ if(o==='harvest'&&S.moisture<=13.5){S.moisture=20.5;}
+ syncInputs();update();}
+function setPack(p){S.pack=p;update();}
+function applyPreset(t){
+ const P={imported:{origin:'imported',mass:150,moisture:12.5,target:12.5,imp:1.6,ext:71.5,loss:0.8},
+  harvest:{origin:'harvest',mass:120,moisture:21,target:12.5,imp:2.8,ext:69.5,loss:1.0},
+  standard100:{origin:'imported',mass:100,moisture:12.8,target:12.5,imp:1.8,ext:71,loss:0.8}};
+ Object.assign(S,P[t]); syncInputs(); update(); toast('Escenario cargado');
+}
+
+function setBtn(id,on,onCls,offCls){document.getElementById(id).className='p-2.5 rounded-xl border-2 text-left transition '+(on?onCls:offCls);}
+
+function update(){
+ R=compute(S);
+ // botones
+ const off='border-slate-700 bg-slate-800/60 hover:bg-slate-800';
+ setBtn('o-imported',S.origin==='imported','border-cyan-400 bg-cyan-950/40',off);
+ setBtn('o-harvest',S.origin==='harvest','border-amber-400 bg-amber-950/40',off);
+ setBtn('o-auto',S.origin==='auto','border-emerald-400 bg-emerald-950/30',off);
+ setBtn('p-20',S.pack===20,'border-yellow-500 bg-yellow-500/15',off);
+ setBtn('p-10',S.pack===10,'border-yellow-500 bg-yellow-500/15',off);
+ document.getElementById('u-ton').className='px-2 py-0.5 text-xs font-mono font-bold rounded '+(S.unit==='ton'?'bg-yellow-500 text-slate-950':'text-slate-400');
+ document.getElementById('u-kg').className='px-2 py-0.5 text-xs font-mono font-bold rounded '+(S.unit==='kg'?'bg-yellow-500 text-slate-950':'text-slate-400');
+ document.getElementById('u-ton').textContent='t'; document.getElementById('u-kg').textContent='kg';
+ document.getElementById('alt-mass').textContent=S.unit==='ton'?Math.round(R.M0*1000).toLocaleString('es-VE')+' kg':f2(R.M0)+' t';
+ document.getElementById('alt-moisture').textContent=S.origin==='imported'&&R.H>13.5?'Alta para maíz importado':R.dry?'Requiere secado':'';
+ renderKPIs(); renderPipeline(); renderTable(); renderChart(); renderNote(); buildReport();
+}
+
+function renderKPIs(){
+ const r=R, k=(id,html)=>document.getElementById('k-'+id).innerHTML=html;
+ const card=(lab,labCls,val,valCls,sub,ico,icoCls)=>`<div class="flex justify-between items-start gap-2"><div><p class="text-[11px] font-semibold uppercase tracking-wider ${labCls}">${lab}</p><h2 class="text-xl font-mono font-bold ${valCls} mt-1">${val}</h2></div><div class="p-2 rounded-xl border ${icoCls}"><i class="fa-solid ${ico}"></i></div></div><p class="text-[11px] text-slate-400 mt-2 font-mono">${sub}</p>`;
+ const t=n=>`${f2(n)} <span class="text-xs font-normal text-slate-400">t</span>`;
+ k('in',card('Maíz blanco crudo','text-slate-400',t(r.M0),'text-white',Math.round(r.M0*1000).toLocaleString('es-VE')+' kg','fa-truck-ramp-box','bg-slate-800 text-yellow-400 border-slate-700'));
+ k('out',card('Harina precocida neta','text-yellow-400',t(r.net),'text-yellow-400',r.kg.toLocaleString('es-VE')+' paq. · rend. '+r.yield.toFixed(1)+'%','fa-bag-shopping','bg-yellow-500/10 text-yellow-400 border-yellow-500/30'));
+ k('by',card('Subproductos (germen, concha)','text-teal-400',t(r.by),'text-teal-400',(r.M0>0?r.by/r.M0*100:0).toFixed(1)+'% del maíz crudo','fa-recycle','bg-teal-500/10 text-teal-400 border-teal-500/30'));
+ k('water',card(r.dry?'Agua evaporada':'Secado','text-cyan-400',r.dry?t(r.water):'No se usa','text-cyan-300',r.dry?Math.round(r.water*1000).toLocaleString('es-VE')+' L evaporados':'Etapa temporal (solo cosecha)',r.dry?'fa-temperature-arrow-up':'fa-ban','bg-cyan-500/10 text-cyan-400 border-cyan-500/30'));
+ k('bales',card('Despacho','text-sky-400',`${r.units.toLocaleString('es-VE')} <span class="text-xs font-normal text-slate-400">${S.pack===20?'pacas':'bultos'}</span>`,'text-sky-400','~'+r.pallets.toLocaleString('es-VE')+' paletas','fa-pallet','bg-sky-500/10 text-sky-400 border-sky-500/30'));
+ const dc=r.dry?'border-amber-500/60':'border-cyan-500/30';
+ document.getElementById('k-water').className='bg-scada-card border '+dc+' rounded-2xl p-4';
+}
+
+function renderPipeline(){
+ const r=R,L=(a,b,c)=>`<div class="mt-3 pt-2 border-t border-slate-700/80 font-mono text-xs space-y-1"><div class="flex justify-between ${c}"><span>${a[0]}</span><span>${a[1]}</span></div><div class="flex justify-between font-bold text-white"><span>${b[0]}</span><span>${b[1]}</span></div></div>`;
+ const head=(n,ico,icoCls,title,desc,badge)=>`<div><div class="flex items-center justify-between mb-1.5"><span class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded ${badge}">ETAPA ${n}</span><i class="fa-solid ${ico} ${icoCls} text-xs"></i></div><h4 class="text-xs font-bold text-white">${title}</h4><p class="text-[11px] text-slate-400 mt-1">${desc}</p></div>`;
+ const set=(i,cls,html)=>{const e=document.getElementById('st-'+i);e.className='rounded-xl p-3 flex flex-col justify-between border '+cls;e.innerHTML=html;};
+ set(1,'bg-scada-card border-slate-700',head('01','fa-filter','text-rose-400','Recepción y pre-limpieza','Retira impurezas gruesas y polvo.','bg-slate-800 text-slate-300')+L(['Impurezas',`-${f2(r.imp)} t`],['Sale',`${f2(r.M1)} t`],'text-rose-400'));
+ if(r.dry) set(2,'bg-amber-950/35 border-amber-500/70',head('02','fa-fire','text-amber-400','Secado (en uso)',`De ${r.H}% a ${r.Ht}% de humedad.`,'bg-amber-500 text-slate-950')+L(['Evaporación',`-${f2(r.water)} t`],['A silos',`${f2(r.M2)} t`],'text-sky-400'));
+ else set(2,'bg-cyan-950/25 border-dashed border-cyan-500/50',head('02','fa-ban','text-cyan-400','Secado (no se usa)','Etapa temporal: solo en cosecha de maíz nacional.','bg-cyan-500/20 text-cyan-300')+L(['Evaporación','0.00 t'],['A silos',`${f2(r.M2)} t`],'text-cyan-300'));
+ set(3,'bg-scada-card border-slate-700',head('03–04','fa-gears','text-teal-400','Silos, limpieza y desgerminación','Separa el endospermo del germen y la concha.','bg-slate-800 text-slate-300')+L(['Subproductos',`-${f2(r.by)} t`],['Grits',`${f2(r.grits)} t`],'text-teal-400'));
+ set(4,'bg-scada-card border-slate-700',head('05–07','fa-fire-burner','text-amber-400','Laminación, molienda y vitaminas','Hojuelas, molienda y premezcla vitamínica.','bg-slate-800 text-slate-300')+L(['Premezcla',`+${f2(r.premix)} t`],['Harina',`${f2(r.flour)} t`],'text-emerald-400'));
+ set(5,'bg-gradient-to-b from-yellow-500/15 to-scada-card border-yellow-500/50',head('08','fa-box-open','text-yellow-400','Empaque y paletizado','Ensacado de 1 kg y enfardado.','bg-yellow-500 text-slate-950')+L(['Merma',`-${f2(r.loss)} t`],['Producto',`${f2(r.net)} t`],'text-rose-300'));
+ const rt=document.getElementById('route');
+ rt.textContent=r.dry?'RUTA: RECEPCIÓN → SECADO → SILOS':'RUTA: RECEPCIÓN → SILOS (SIN SECADO)';
+ rt.className='px-2.5 py-1 rounded-md text-xs font-mono font-bold border '+(r.dry?'bg-amber-500/20 text-amber-300 border-amber-500/50':'bg-cyan-500/15 text-cyan-300 border-cyan-500/40');
+ const b=document.getElementById('dryer-badge');
+ b.textContent=r.dry?'SECADO: EN USO':'SECADO: NO SE USA';
+ b.className='px-2 py-0.5 text-[10px] font-mono font-bold rounded border '+(r.dry?'bg-amber-500/20 text-amber-300 border-amber-500/50':'bg-cyan-500/20 text-cyan-300 border-cyan-500/40');
+}
+
+function renderTable(){
+ const r=R,row=(n,a,b,c,bc,cls='hover:bg-slate-800/50')=>`<tr class="${cls}"><td class="py-2 pr-2 font-sans font-medium text-slate-200">${n}</td><td class="py-2 px-2 text-right text-slate-300">${f2(a)}</td><td class="py-2 px-2 text-right ${bc}">${b}</td><td class="py-2 pl-2 text-right font-bold text-white">${f2(c)}</td></tr>`;
+ document.getElementById('tbody').innerHTML=
+  row('01 Pre-limpieza',r.M0,'-'+f2(r.imp),r.M1,'text-rose-400')+
+  (r.dry?row('02 Secado (en uso)',r.M1,'-'+f2(r.water),r.M2,'text-sky-400','bg-amber-500/10'):row('02 Secado (no se usa)',r.M1,'0.00',r.M2,'text-cyan-400','bg-cyan-500/5'))+
+  row('03–04 Desgerminación',r.M2,'-'+f2(r.by),r.grits,'text-teal-400')+
+  row('05–07 Molienda y vitaminas',r.grits,'+'+f2(r.premix),r.flour,'text-emerald-400')+
+  row('08 Empaque',r.flour,'-'+f2(r.loss),r.net,'text-rose-400','bg-yellow-500/10');
+ const ok=Math.abs(r.diff)<0.005, c=document.getElementById('closure');
+ c.className='mt-3 text-xs font-mono rounded-lg px-3 py-2 border '+(ok?'bg-emerald-950/30 border-emerald-500/30 text-emerald-300':'bg-rose-950/30 border-rose-500/40 text-rose-300');
+ c.textContent=`${ok?'✓':'✗'} Cierre: entradas ${f2(r.inT)} t = salidas ${f2(r.outT)} t (diferencia ${f2(r.diff)} t)`;
+}
+
+function renderChart(){
+ const r=R,tot=r.inT||1;
+ const items=[['Maíz crudo',r.M0,'#64748b'],['Premezcla',r.premix,'#a78bfa'],['Harina neta',r.net,'#facc15'],['Subproductos',r.by,'#2dd4bf'],['Agua evap.',r.water,'#38bdf8'],['Impurezas',r.imp,'#f43f5e'],['Merma proceso',r.loss,'#fb923c']];
+ if(window.Chart){
+  if(!chart){chart=new Chart(document.getElementById('massChart').getContext('2d'),{type:'bar',data:{labels:items.map(i=>i[0]),datasets:[{data:items.map(i=>+i[1].toFixed(2)),backgroundColor:items.map(i=>i[2]),borderRadius:6,borderSkipped:false}]},
+   options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ${c.parsed.y.toFixed(2)} t (${(c.parsed.y/(R.inT||1)*100).toFixed(1)}% de las entradas)`}}},scales:{x:{grid:{display:false},ticks:{color:'#94a3b8',font:{size:9}}},y:{grid:{color:'#1e293b'},ticks:{color:'#94a3b8',font:{size:10}}}}}});}
+  else{chart.data.datasets[0].data=items.map(i=>+i[1].toFixed(2));chart.update();}
+ }
+ document.getElementById('legend').innerHTML=items.slice(2).map(i=>`<div class="flex items-center gap-2"><span class="w-3 h-3 rounded-sm inline-block" style="background:${i[2]}"></span><span class="text-slate-300">${i[0]}: <strong class="text-white">${(i[1]/tot*100).toFixed(1)}%</strong></span></div>`).join('')+`<div class="col-span-2 text-[10px] text-slate-500">Porcentajes sobre las entradas (maíz + premezcla = ${f2(r.inT)} t).</div>`;
+}
+
+function renderNote(){
+ const r=R,n=document.getElementById('note');let cls,html;
+ if(S.origin==='imported'&&r.H>13.5){cls='bg-amber-950/30 border-amber-500/40';html=`<strong class="text-amber-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Humedad alta para maíz importado:</strong> el grano trae ${r.H}% y el origen elegido no usa secado, así que pasa a silos sin secar. El maíz importado normalmente llega seco; revisa el valor o elige maíz nacional.`;}
+ else if(r.dry){cls='bg-amber-950/30 border-amber-500/40';html=`<strong class="text-amber-300">Secado en uso (cosecha de maíz nacional):</strong> el grano entra con ${r.H}% de humedad y sale con ${r.Ht}%. Se evaporan <strong>${f2(r.water)} t</strong> de agua antes de los silos.`;}
+ else if(S.origin==='harvest'){cls='bg-cyan-950/30 border-cyan-500/30';html=`<strong class="text-cyan-300">Cosecha sin evaporación:</strong> la humedad inicial (${r.H}%) no supera el objetivo (${r.Ht}%), por eso no hay agua que evaporar.`;}
+ else{cls='bg-cyan-950/30 border-cyan-500/30';html=`<strong class="text-cyan-300">El secado no se usa:</strong> es una etapa temporal, solo para la cosecha de maíz nacional. Con grano seco el lote pasa directo a silos y no hay merma por evaporación.`;}
+ n.className='mt-3 rounded-xl p-3 text-xs text-slate-300 border '+cls; n.innerHTML=html;
+}
+
+function buildReport(){
+ const r=R,u=S.pack===20?'pacas':'bultos';
+ lastReport=`=== BALANCE DE MASA (SIMULACIÓN CON VALORES DE EJEMPLO) ===
+Origen: ${S.origin==='imported'?'Maíz importado':S.origin==='harvest'?'Maíz nacional (cosecha)':'Automático según humedad'} | Secado: ${r.dry?'EN USO':'NO SE USA'}
+Maíz crudo: ${f2(r.M0)} t | Humedad: ${r.H}% (objetivo ${r.Ht}%) | Impurezas: ${S.imp}% | Extracción: ${S.ext}% | Merma proceso: ${S.loss}%
+------------------------------------------
+01 Pre-limpieza: -${f2(r.imp)} t -> ${f2(r.M1)} t
+02 Secado: ${r.dry?'-'+f2(r.water)+' t de agua':'no se usa'} -> ${f2(r.M2)} t
+03-04 Desgerminación: -${f2(r.by)} t subproductos -> grits ${f2(r.grits)} t
+05-07 Molienda y vitaminas: +${f2(r.premix)} t premezcla -> harina ${f2(r.flour)} t
+08 Empaque: -${f2(r.loss)} t -> producto neto ${f2(r.net)} t
+------------------------------------------
+Harina neta: ${f2(r.net)} t (rendimiento ${r.yield.toFixed(2)}% del maíz crudo)
+Paquetes de 1 kg: ${r.kg.toLocaleString('es-VE')} | ${r.units.toLocaleString('es-VE')} ${u} de ${S.pack} kg | ~${r.pallets} paletas
+Subproductos: ${f2(r.by)} t
+Cierre: entradas ${f2(r.inT)} t = salidas ${f2(r.outT)} t (dif. ${f2(r.diff)} t)`;
+}
+function copyReport(){
+ const t=document.createElement('textarea');t.value=lastReport;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();
+ try{document.execCommand('copy');toast('Reporte copiado');}catch(e){toast('No se pudo copiar');}
+ document.body.removeChild(t);
+}
+function toast(m){const t=document.getElementById('toast');document.getElementById('toast-msg').textContent=m;t.classList.remove('translate-y-20','opacity-0');setTimeout(()=>t.classList.add('translate-y-20','opacity-0'),2500);}
+
+window.addEventListener('DOMContentLoaded',()=>{buildUI();syncInputs();update();});
+</script>
+</body>
+</html>
