@@ -292,14 +292,14 @@ svg#process-svg{width:100%;min-width:1180px;max-width:1650px;height:auto;display
             {
                 id: 1, name: "Recepción", icon: "fa-truck-field",
                 description: `
-                    <p>Recepción y clasificación inicial de materia prima (maíz nacional e importado) .</p>
-                    <p>Las gandolas y camiones se pesan en <strong>balanzas de pesaje estático</strong> y se toman <strong>muestras de control de calidad</strong>. Para luego ser descargada en las <strong>tolvas de Recepción 1 y 2</strong>, protegidas con rejillas metálicas.</p>
-                    <p>Desde las tolvas, <strong>un conjunto de transportadores de cadenas (BKT) </strong> llevan el grano hacia los <strong>elevadores de cangilones</strong>. En el cabezal del elevador, un <strong>sistema de aspiración con filtro de mangas</strong> extrae el polvo en suspensión para luego llevarlas hasta la pre-limpieza.</p>
-                    <p>En la prelimpieza, el grano pasa por un <strong>tamiz rotativo</strong> que remueve las impurezas gruesas, para asi seguir hasta la  <strong>separadoras de grano</strong> la cual realiza una clasificación fina y permite solo el paso del maiz por la granulometria de sus mallas (su residuo se destina al subproducto para alimento animal) luego de la separadora la materia prima pasa por un <strong>imán rotativo</strong> que retiene partículas metálicas. Para finalmente ser almacenadas en los silos de materia prima en caso de estar en temporada de cosecha se dirije a un <strong>silo de reposo</strong>, donde el grano se homogeniza temporalmente antes del secado.</p>`,
+                    <p>Recepción y clasificación inicial de materia prima (maíz nacional e importado) proveniente del transporte terrestre.</p>
+                    <p>Las gandolas y camiones se pesan en <strong>balanzas de pesaje estático</strong> y se toman <strong>muestras de control de calidad</strong>. Luego descargan en las <strong>tolvas de Recepción 1 y 2</strong>, protegidas con rejillas metálicas.</p>
+                    <p>Desde las tolvas, <strong>transportadores de cadenas (BKT / Redler)</strong> llevan el grano hacia los <strong>elevadores de cangilones</strong>. En el cabezal del elevador, un <strong>sistema de aspiración con filtro de mangas</strong> extrae el polvo en suspensión.</p>
+                    <p>En la prelimpieza, el grano pasa por un <strong>tamiz rotativo</strong> que remueve las impurezas gruesas, por las <strong>separadoras de grano</strong> para una clasificación fina (su residuo se destina a subproducto) y por un <strong>imán rotativo</strong> que retiene partículas metálicas. Finalmente se almacena en el <strong>silo de reposo</strong>, donde el grano se homogeniza temporalmente antes del secado.</p>`,
                 equipment: [
                     ["Balanzas de Pesaje Estático (gandolas y camiones)", "Pesan los camiones que llegan con maíz nacional o importado."],
                     ["Tolvas de Descarga (Recepción 1 y 2)", "Reciben el grano descargado; tienen rejillas metálicas de protección."],
-                    ["Transportadores de Cadenas BKT", "Arrastran el grano hacia los elevadores de cangilones."],
+                    ["Transportadores de Cadenas BKT / Redler", "Arrastran el grano hacia los elevadores de cangilones."],
                     ["Elevadores de Cangilones", "Suben el grano hasta el nivel del siguiente equipo."],
                     ["Sistema de Aspiración y Filtro de Mangas", "Extrae el polvo en suspensión en el cabezal del elevador."],
                     ["Tamiz Rotativo", "Remueve las impurezas gruesas del grano."],
@@ -312,11 +312,9 @@ svg#process-svg{width:100%;min-width:1180px;max-width:1650px;height:auto;display
             {
                 id: 2, name: "Secado", icon: "fa-fire-flame-curved",
                 description: `
-                    <p>En esta etapa se basa en la reduccion y estabilizacion de humedad del grano de maiz recién recibido. Para ello se</p>
-                    <p>Utiliza <strong>secadoras industriales de columna(Verticales) y flujo continuo</strong>asegurando que se cumplan asegurando que se cumplan los valores de hymedad en el grano de maiz ya con esto garantizando la conservación idónea del grano y previniendo la proliferación de hongos e impurezas orgánicas.</p>
-                    <p> <strong> Esta etapa es habilitada cuando el maiz es nacional(Temporada de cosecha) o cuando el maiz tiene sus valores de humedad superior a 16%<strong></p>'
-            
-                equipment: ["Secadoras Industriales de columna de Flujo Continuo"],
+                    <p>Proceso térmico continuo para la reducción controlada de humedad en el maíz recién recibido.</p>
+                    <p>Utiliza <strong>secadoras industriales de columna y flujo continuo</strong> altamente eficientes, garantizando la conservación idónea del grano y previniendo la proliferación de hongos e impurezas orgánicas.</p>`,
+                equipment: ["Secadoras Industriales de Columna", "Secadoras de Flujo Continuo"],
                 docs: []
             },
             {
