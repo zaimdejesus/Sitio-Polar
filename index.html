@@ -299,7 +299,7 @@ svg#process-svg{width:100%;min-width:1180px;max-width:1650px;height:auto;display
                 equipment: [
                     ["Balanzas de Pesaje Estático (gandolas y camiones)", "Pesan los camiones que llegan con maíz nacional o importado."],
                     ["Tolvas de Descarga (Recepción 1 y 2)", "Reciben el grano descargado; tienen rejillas metálicas de protección."],
-                    ["Transportadores de Cadenas BKT / Redler", "Arrastran el grano hacia los elevadores de cangilones."],
+                    ["Transportadores de Cadenas BKT", "Arrastran el grano hacia los elevadores de cangilones."],
                     ["Elevadores de Cangilones", "Suben el grano hasta el nivel del siguiente equipo."],
                     ["Sistema de Aspiración y Filtro de Mangas", "Extrae el polvo en suspensión en el cabezal del elevador."],
                     ["Tamiz Rotativo", "Remueve las impurezas gruesas del grano."],
@@ -312,9 +312,11 @@ svg#process-svg{width:100%;min-width:1180px;max-width:1650px;height:auto;display
             {
                 id: 2, name: "Secado", icon: "fa-fire-flame-curved",
                 description: `
-                    <p>Proceso térmico continuo para la reducción controlada de humedad en el maíz recién recibido.</p>
-                    <p>Utiliza <strong>secadoras industriales de columna y flujo continuo</strong> altamente eficientes, garantizando la conservación idónea del grano y previniendo la proliferación de hongos e impurezas orgánicas.</p>`,
-                equipment: ["Secadoras Industriales de Columna", "Secadoras de Flujo Continuo"],
+                    <p>En esta etapa se basa en la reduccion y estabilizacion de humedad del grano de maiz recién recibido. Para ello se</p>
+                    <p>Utiliza <strong>secadoras industriales de columna(Verticales) y flujo continuo</strong>asegurando que se cumplan asegurando que se cumplan los valores de hymedad en el grano de maiz ya con esto garantizando la conservación idónea del grano y previniendo la proliferación de hongos e impurezas orgánicas.</p>
+                    <p> <strong> Esta etapa es habilitada cuando el maiz es nacional(Temporada de cosecha) o cuandl el maiz tiene sus valores de humedad superior a 16% </p>'
+            
+                equipment: ["Secadoras Industriales de columna de Flujo Continuo"],
                 docs: []
             },
             {
