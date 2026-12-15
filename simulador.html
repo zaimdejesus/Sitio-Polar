@@ -20,8 +20,41 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 input[type=range]::-moz-range-track{background:#334155;height:.45rem;border-radius:.5rem}
 input[type=range]::-moz-range-thumb{background:#eab308;height:1rem;width:1rem;border-radius:50%;border:2px solid #0b1120}
 </style>
+<meta name="robots" content="noindex, nofollow">
+<style>
+#loginGate{position:fixed;inset:0;z-index:2147483000;background:#0b1120;display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+#loginGate .lg-card{width:100%;max-width:340px;background:#1e2638;border:1px solid #334155;border-radius:16px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.5)}
+#loginGate h2{margin:0 0 4px;color:#fff;font-size:20px}
+#loginGate p{margin:0 0 16px;color:#94a3b8;font-size:12px}
+#loginGate input{width:100%;box-sizing:border-box;margin-bottom:10px;padding:11px 12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#f8fafc;font-size:16px;outline:none}
+#loginGate input:focus{border-color:#00f0ff}
+#loginGate button{width:100%;padding:11px;border:0;border-radius:10px;background:#00f0ff;color:#06202a;font-weight:700;font-size:15px;cursor:pointer}
+#loginGate .lg-err{min-height:18px;margin-top:10px;color:#f87171;font-size:12px;text-align:center}
+</style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
+<!-- ACCESO CON USUARIO Y CONTRASEÑA (control básico) -->
+<div id="loginGate"><form id="lgForm" class="lg-card" autocomplete="off" novalidate>
+<h2>Acceso</h2><p>Material didáctico del proceso · Planta Chivacoa</p>
+<input id="lgUser" type="text" placeholder="Usuario" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false">
+<input id="lgPass" type="password" placeholder="Contraseña" autocapitalize="off" autocorrect="off" autocomplete="off">
+<button type="submit">Entrar</button><div id="lgErr" class="lg-err"></div></form></div>
+<script>
+(function(){
+  var gate=document.getElementById('loginGate'),KEY='sp_auth';
+  function open(){gate.style.display='none';document.body.style.overflow='';}
+  try{ if(sessionStorage.getItem(KEY)==='1'){ open(); return; } }catch(e){}
+  document.body.style.overflow='hidden';
+  document.getElementById('lgForm').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var u=document.getElementById('lgUser').value.trim().toLowerCase();
+    var p=document.getElementById('lgPass').value.trim().toLowerCase();
+    if(u==='operador' && p==='operador'){ try{sessionStorage.setItem(KEY,'1');}catch(e){} open(); }
+    else{ document.getElementById('lgErr').textContent='Usuario o contraseña incorrectos.'; document.getElementById('lgPass').value=''; }
+  });
+})();
+</script>
+
 
 <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 transition-all duration-300 bg-emerald-600 text-white px-5 py-3 rounded-xl shadow-2xl flex items-center gap-3"><i class="fa-solid fa-circle-check text-xl"></i><span id="toast-msg" class="font-medium text-sm"></span></div>
 
